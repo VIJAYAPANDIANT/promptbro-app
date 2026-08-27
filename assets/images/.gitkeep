@@ -1,0 +1,7 @@
+This directory contains image assets for PromptBro.
+
+Since this is an offline app using network images (picsum.photos) for prompt images,
+this directory is reserved for future bundled image assets such as:
+- App logo variations
+- Category placeholder images
+- Onboarding assets
