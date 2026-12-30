@@ -6,168 +6,154 @@
 
 [![Flutter](https://img.shields.io/badge/Flutter-3.47.1-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev)
 [![Dart](https://img.shields.io/badge/Dart-3.13.1-0175C2?style=for-the-badge&logo=dart&logoColor=white)](https://dart.dev)
-[![Android](https://img.shields.io/badge/Android-API%2021+-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com)
-[![Offline First](https://img.shields.io/badge/Offline-100%25%20Local-22C55E?style=for-the-badge)](https://github.com/VIJAYAPANDIANT/2)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](LICENSE)
+[![Platforms](https://img.shields.io/badge/Platforms-Android%20%7C%20Web-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://promptbro-app.vercel.app)
+[![Offline First](https://img.shields.io/badge/Storage-100%25%20Local-22C55E?style=for-the-badge)](https://github.com/VIJAYAPANDIANT/promptbro-app)
+[![Live Demo](https://img.shields.io/badge/Vercel-Live%20Web%20App-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://promptbro-app.vercel.app)
 
-**PromptBro** is a Pinterest-style mobile platform designed for AI creators, developers, designers, and marketers to discover, browse, organize, copy, and manage high-quality AI prompts. 
+**PromptBro** is a Pinterest-style cross-platform (Android & Web) application for AI creators, developers, designers, and marketers to discover, organize, copy, and manage high-quality AI prompts.
 
-This MVP is built **100% offline first** with **no backend, no Firebase, and no authentication required**. All prompt collections, category datasets, and persistence mechanisms run directly on-device.
+Built **100% local-first** with **no backend, no Firebase, and no authentication required** — all prompt datasets, collections, and user preferences persist directly on-device (Hive files on Android, IndexedDB/localStorage on Web).
 
----
+**[🚀 Live Web App](https://promptbro-app.vercel.app)**
 
 </div>
+
+---
 
 ## 📑 Table of Contents
 
 - [✨ Key Features](#-key-features)
-- [📱 Screenshots & UI Highlights](#-screenshots--ui-highlights)
 - [🏛️ Architecture & Tech Stack](#️-architecture--tech-stack)
 - [📂 Project Structure](#-project-structure)
 - [📊 Dataset Overview](#-dataset-overview)
-- [💾 Local Data & Persistence Architecture](#-local-data--persistence-architecture)
-- [🚀 Quick Start & Installation](#-quick-start--installation)
-- [🤖 Android Emulator Setup](#-android-emulator-setup)
-- [🏗️ Building Release APK](#️-building-release-apk)
-- [🧪 Running Automated Tests](#-running-automated-tests)
-- [🎨 Design Tokens & UI Specs](#-design-tokens--ui-specs)
-- [🤝 Contributing & License](#-contributing--license)
+- [💾 Local Data & Persistence](#-local-data--persistence)
+- [🚀 Quick Start](#-quick-start)
+- [🌐 Web Deployment (Vercel)](#-web-deployment-vercel)
+- [🤖 Android Setup & Release APK](#-android-setup--release-apk)
+- [🧪 Automated Tests](#-automated-tests)
+- [🎨 Design Tokens](#-design-tokens)
 
 ---
 
 ## ✨ Key Features
 
-### 🌟 1. Discovery & Home Screen
-- **Pinterest-Style Masonry Grid**: Powered by `flutter_staggered_grid_view` with varying aspect ratios for visual immersion.
-- **Hero Image Transitions**: Seamless image expand and contract transitions.
-- **Pull-To-Refresh & Infinite Feel**: Fast local asset pagination and refresh animations.
-- **Skeleton Shimmer Loaders**: Shimmer loaders for loading states.
+### 🌟 1. Discovery & Home Feed
+- **Pinterest-Style Masonry Grid**: Staggered multi-aspect-ratio cards powered by `flutter_staggered_grid_view`.
+- **Hero Image Transitions**: Smooth image transitions into prompt details.
+- **Skeleton Loaders & Pull-to-Refresh**: Shimmer placeholders during loading and quick scroll-to-top FAB.
 
-### 🔍 2. Instant Local Search Engine
-- **Full-Text Multi-Field Search**: Real-time matching across prompt titles, categories, descriptions, and hashtags.
-- **Recent Searches**: Search query history with individual deletion and "Clear All".
-- **Trending Searches**: Curated trending prompts for quick discovery.
+### 🔍 2. Instant Local Search
+- **Multi-Field Filtering**: Real-time search across prompt titles, categories, descriptions, and tags.
+- **Search History & Trending**: Persistent recent searches (individually removable or clearable) alongside curated trending queries.
 
 ### 🗂️ 3. 23 Categorized Channels
-- Browse prompts across 4 main domains:
-  - 🎨 **Image Prompts**: Cinematic, Portrait, Product Photography, Architecture, Fashion, Luxury Cars, Real Estate, Food, Anime
-  - 🎬 **Video Prompts**: Ads, Reels, Short Films, Cinematic Videos
-  - 💻 **Coding Prompts**: Flutter, React, Next.js, Node.js, SaaS
-  - 🤖 **ChatGPT & AI Prompts**: Marketing, Business, Productivity, Resume, Interview
+Browse **93 curated prompts** across 4 domains:
+- 🎨 **Image Prompts**: Cinematic, Portrait, Product Photography, Architecture, Fashion, Luxury Cars, Real Estate, Food, Anime
+- 🎬 **Video Prompts**: Ads, Reels, Short Films, Cinematic Videos
+- 💻 **Coding Prompts**: Flutter, React, Next.js, Node.js, SaaS
+- 🤖 **ChatGPT & AI Prompts**: Marketing, Business, Productivity, Resume, Interview
 
-### 📌 4. Pinterest-Style Collections (Boards)
-- **Custom Boards**: Create custom collections (e.g., *Favorite Prompts*, *Flutter Templates*, *Midjourney Styles*).
-- **CRUD Operations**: Create, rename, delete collections, and add/remove prompts via bottom sheet.
-- **Hive Database Integration**: Persistent storage across restarts.
+### 📌 4. Pinterest-Style Collections (Boards) with Cover Images
+- **Custom Cover Images**: Set a cover image when creating or editing a collection by **uploading from your device** (`image_picker`), **pasting an image URL**, or picking from **curated cover presets**.
+- **Full Board Management**: Create, rename, change cover images, delete collections, and add prompts directly from the prompt detail sheet.
+- **Cross-Platform Cover Rendering**: `CollectionCoverImage` renders both `data:image/*` base64 data URIs and remote `http(s)` URLs with automatic gradient fallback.
 
-### 📋 5. Prompt Detail & Interactive Actions
-- **Code-Style Container**: Monospace prompt display with macOS-style traffic light header.
-- **One-Tap Copy**: Instant clipboard copy with animated SnackBar confirmation.
-- **Like & Save Toggles**: Real-time state updates with reactive Riverpod notifiers.
-- **Native Share**: Share prompt text to any messaging or social app via `share_plus`.
+### 📋 5. Prompt Detail & Actions
+- **Code-Style Prompt Container**: Monospace `prompt.txt` card with macOS-inspired header bar and selectable text.
+- **One-Tap Copy & Share**: Instant clipboard copy with confirmation SnackBar and native sharing via `share_plus`.
+- **Synced Save & Like Toggles**: Reactive Riverpod state stays synchronized across Home, Search, Categories, Detail, and Library.
 
-### 📚 6. Personal Library & Settings
-- **3-Tab Library**: View **Saved**, **Liked**, and **Recently Viewed** prompts.
-- **Appearance Control**: Switch between **Dark Mode (Default)**, **Light Mode**, or **System Theme**.
-- **Data Management**: Clear search history or reset app data with a single tap.
+### 📚 6. Reactive Library & Theme Support
+- **3-Tab Personal Library**: Real-time **Saved**, **Liked**, and **Recent** tabs synced via reactive `StateNotifier`s.
+- **Full Dark & Light Modes**: Switch seamlessly between **Dark Mode**, **Light Mode**, and **System Default** across every screen and component.
+- **Data Controls**: Clear search history or reset all saved/liked/collection data from Settings.
 
 ---
 
 ## 🏛️ Architecture & Tech Stack
 
-PromptBro follows **Clean Architecture** principles combined with **MVVM** and **Riverpod** for reactive state management.
+PromptBro follows a **feature-first layered architecture** with **Riverpod** reactive state management, **GoRouter** navigation, and **Hive** local persistence.
 
 ```
 ┌──────────────────────────────────────────────────────────┐
 │                   PRESENTATION LAYER                     │
-│   Widgets, Screens, GoRouter, Riverpod Notifiers, UI     │
+│   Screens, Shared Widgets, GoRouter, AppTheme (M3)       │
 └────────────────────────────┬─────────────────────────────┘
                              │
 ┌────────────────────────────▼─────────────────────────────┐
-│                      DOMAIN LAYER                        │
-│             Entities, Repositories (Contracts)           │
+│                    STATE & REPOSITORY                    │
+│   Riverpod Notifiers (Saved/Liked/Recent/Collections)    │
+│   PromptRepository                                       │
 └────────────────────────────┬─────────────────────────────┘
                              │
 ┌────────────────────────────▼─────────────────────────────┐
 │                      DATA LAYER                          │
-│   LocalDataSource (JSON Assets), HiveService, Models     │
+│   LocalDataSource (JSON Assets), HiveService, Prefs      │
 └──────────────────────────────────────────────────────────┘
 ```
 
-### Core Libraries
+### Core Packages
 
 | Package | Version | Purpose |
 |---|---|---|
-| [`flutter_riverpod`](https://pub.dev/packages/flutter_riverpod) | `^2.5.1` | Reactive state management |
-| [`go_router`](https://pub.dev/packages/go_router) | `^14.2.0` | Declarative routing & ShellRoute navigation |
-| [`hive_flutter`](https://pub.dev/packages/hive_flutter) | `^1.1.0` | Fast key-value local NoSQL database |
-| [`shared_preferences`](https://pub.dev/packages/shared_preferences) | `^2.3.2` | Persistent settings & theme storage |
-| [`flutter_staggered_grid_view`](https://pub.dev/packages/flutter_staggered_grid_view) | `^0.7.0` | Staggered Pinterest masonry grid |
-| [`flutter_animate`](https://pub.dev/packages/flutter_animate) | `^4.5.0` | Fluid animations & micro-interactions |
-| [`google_fonts`](https://pub.dev/packages/google_fonts) | `^6.2.1` | Inter typography font family |
-| [`share_plus`](https://pub.dev/packages/share_plus) | `^10.0.0` | Cross-platform native share dialog |
+| [`flutter_riverpod`](https://pub.dev/packages/flutter_riverpod) | `^2.5.1` | Reactive state management & providers |
+| [`go_router`](https://pub.dev/packages/go_router) | `^14.2.0` | Declarative routing & `ShellRoute` navigation |
+| [`hive`](https://pub.dev/packages/hive) / [`hive_flutter`](https://pub.dev/packages/hive_flutter) | `^2.2.3` / `^1.1.0` | Local NoSQL storage (files on mobile, IndexedDB on web) |
+| [`shared_preferences`](https://pub.dev/packages/shared_preferences) | `^2.3.2` | Persistent theme & settings storage |
+| [`image_picker`](https://pub.dev/packages/image_picker) | `^1.2.4` | Cross-platform device image selection for collection covers |
+| [`flutter_staggered_grid_view`](https://pub.dev/packages/flutter_staggered_grid_view) | `^0.7.0` | Masonry grid layout |
+| [`flutter_animate`](https://pub.dev/packages/flutter_animate) | `^4.5.0` | Micro-interactions & shimmer loaders |
+| [`google_fonts`](https://pub.dev/packages/google_fonts) | `^6.2.1` | `Inter` typography across light and dark themes |
+| [`share_plus`](https://pub.dev/packages/share_plus) | `^10.0.0` | Cross-platform prompt sharing |
 
 ---
 
 ## 📂 Project Structure
 
 ```
-lib/
-├── core/
-│   ├── constants/
-│   │   ├── app_colors.dart         # Hex design tokens & category palettes
-│   │   ├── app_constants.dart      # Application limits, keys, and paths
-│   │   └── hive_constants.dart     # Hive box identifiers
-│   ├── services/
-│   │   ├── hive_service.dart       # Hive CRUD & local database operations
-│   │   └── prefs_service.dart      # SharedPreferences theme & settings
-│   ├── theme/
-│   │   └── app_theme.dart          # Material 3 Dark & Light ThemeData (Inter font)
-│   └── utils/
-│       └── extensions.dart         # String, Int, DateTime, BuildContext helpers
-├── data/
-│   ├── datasources/
-│   │   └── local_data_source.dart  # JSON asset loader & memory cache
-│   ├── models/
-│   │   ├── category_model.dart     # Category data entity
-│   │   ├── collection_model.dart   # Hive board model & TypeAdapter
-│   │   ├── collection_model.g.dart # Generated Hive adapter
-│   │   └── prompt_model.dart       # Prompt JSON serializable model
-│   └── repositories/
-│       └── prompt_repository.dart  # Single source of truth repository
-├── features/
-│   ├── splash/
-│   │   └── splash_screen.dart      # Animated startup screen
-│   ├── home/
-│   │   └── home_screen.dart        # Masonry grid & pull-to-refresh
-│   ├── search/
-│   │   └── search_screen.dart      # Instant search & history
-│   ├── categories/
-│   │   ├── categories_screen.dart  # Category channels grid
-│   │   └── category_prompts_screen.dart # Filtered category view
-│   ├── collections/
-│   │   └── collections_screen.dart # Boards CRUD interface
-│   ├── library/
-│   │   └── library_screen.dart     # Saved, Liked, and Recent tabs
-│   ├── prompt_detail/
-│   │   └── prompt_detail_screen.dart # Detail view, copy & share actions
-│   └── settings/
-│       └── settings_screen.dart    # Theme selector & data reset
-├── shared/
-│   └── widgets/
-│       ├── main_scaffold.dart      # Bottom navigation shell
-│       ├── prompt_card.dart        # Masonry prompt card widget
-│       └── skeleton_loader.dart    # Shimmer loading placeholders
-├── app.dart                        # MaterialApp root with theme & router
-├── main.dart                       # App initialization entry point
-└── router.dart                     # GoRouter route hierarchy
+promptbro-app/
+├── android/                        # Android Gradle & native config (API 21+)
+├── web/                            # Flutter Web entrypoint, manifest, and icons
+├── assets/
+│   └── data/
+│       ├── categories.json         # 23 category definitions
+│       └── prompts.json            # 93 curated prompt templates
+├── lib/
+│   ├── core/
+│   │   ├── constants/              # AppColors (dark + light), AppConstants, HiveConstants
+│   │   ├── services/               # HiveService, PrefsService (ThemeModeNotifier)
+│   │   ├── theme/                  # Material 3 Dark & Light ThemeData
+│   │   └── utils/                  # Context theme helpers & formatting extensions
+│   ├── data/
+│   │   ├── datasources/            # LocalDataSource (JSON loader & ordered lookups)
+│   │   ├── models/                 # PromptModel, CategoryModel, CollectionModel (+ Hive adapter)
+│   │   └── repositories/           # PromptRepository & reactive ID notifiers
+│   ├── features/
+│   │   ├── splash/                 # Animated startup screen
+│   │   ├── home/                   # Masonry prompt discovery feed
+│   │   ├── search/                 # Instant search, recent queries & trending tags
+│   │   ├── categories/             # 23 category channels & filtered views
+│   │   ├── collections/            # Custom boards CRUD & cover image picker
+│   │   ├── library/                # Reactive Saved, Liked & Recent tabs
+│   │   ├── prompt_detail/          # Prompt viewer, copy, share & board assignment
+│   │   └── settings/               # Theme mode switcher & data management
+│   ├── shared/
+│   │   └── widgets/                # MainScaffold, PromptCard, CollectionCoverImage, SkeletonLoader
+│   ├── app.dart                    # Root MaterialApp.router
+│   ├── main.dart                   # Hive & SharedPreferences initialization
+│   └── router.dart                 # GoRouter configuration
+├── test/
+│   ├── models_test.dart            # Model serialization & copyWith unit tests
+│   └── app_fixes_test.dart         # Hive persistence, Library sync, Light Mode & Collection cover tests
+├── vercel.json                     # Vercel Flutter 3.47.1 build & SPA rewrite config
+└── pubspec.yaml
 ```
 
 ---
 
 ## 📊 Dataset Overview
 
-PromptBro bundles **100+ prompt templates** across **23 categories** stored in `assets/data/prompts.json`:
+PromptBro bundles **93 prompt templates** across **23 categories** in `assets/data/prompts.json`:
 
 ```json
 {
@@ -179,125 +165,116 @@ PromptBro bundles **100+ prompt templates** across **23 categories** stored in `
   "image": "https://picsum.photos/seed/img001/400/600",
   "likes": 2847,
   "copies": 1203,
-  "prompt": "Cinematic portrait photography, golden hour lighting, 35mm film look, dramatic warm tones, subject gazing into distance, shallow depth of field, bokeh background, film grain texture, professional color grade, anamorphic lens flare, high contrast shadows, editorial magazine style --ar 2:3 --style raw --v 6"
+  "prompt": "Cinematic portrait photography, golden hour lighting..."
 }
 ```
 
 ---
 
-## 💾 Local Data & Persistence Architecture
+## 💾 Local Data & Persistence
 
-PromptBro requires zero network connection for all core functionality:
-
-1. **Hive Boxes**:
-   - `saved_prompts`: Stored IDs of bookmarked prompts.
-   - `liked_prompts`: Stored IDs of liked prompts.
-   - `collections`: User-created board objects (`CollectionModel`).
-   - `recent_searches`: Search query strings (capped at 10 items).
-   - `recently_viewed`: Prompt access history (capped at 20 items).
+1. **Hive Boxes** (`Hive.initFlutter()`):
+   - `saved_prompts`: Saved prompt IDs
+   - `liked_prompts`: Liked prompt IDs
+   - `collections`: `CollectionModel` boards (including `coverImage` data URIs/URLs)
+   - `recent_searches`: Search query history (up to 10 items)
+   - `recently_viewed`: Viewed prompt history (up to 20 items)
 2. **SharedPreferences**:
-   - `theme_mode`: Current theme selection (`dark`, `light`, `system`).
-   - `onboarding_done`: First-run initialization state.
+   - `theme_mode`: Selected appearance (`dark`, `light`, or `system`)
 
 ---
 
-## 🚀 Quick Start & Installation
+## 🚀 Quick Start
 
 ### Prerequisites
-- [Flutter SDK](https://flutter.dev/docs/get-started/install) (3.22+ or 3.47+ recommended)
-- [Dart SDK](https://dart.dev) (3.0+)
-- Android Studio with Android SDK (API Level 21 to 35)
+- [Flutter SDK](https://flutter.dev/docs/get-started/install) (`3.47.1` / Dart `3.13.1` or compatible `>=3.0.0 <4.0.0`)
+- Chrome (for Web) or Android Studio / Android SDK (for Android)
 
-### Installation Steps
+### Run Locally
 
 ```powershell
 # 1. Clone the repository
-git clone https://github.com/VIJAYAPANDIANT/2.git
-cd 2
+git clone https://github.com/VIJAYAPANDIANT/promptbro-app.git
+cd promptbro-app
 
-# 2. Get Flutter dependencies
+# 2. Install dependencies
 flutter pub get
 
 # 3. Verify environment
 flutter doctor
 
-# 4. Launch on connected device or emulator
+# 4. Run on Web (Chrome) or connected Android device/emulator
+flutter run -d chrome
+# or
 flutter run
 ```
 
 ---
 
-## 🤖 Android Emulator Setup
+## 🌐 Web Deployment (Vercel)
 
-If you need to set up a virtual device:
+This repository includes [vercel.json](vercel.json) and `.vercelignore` configured to build Flutter `3.47.1` for Web (`outputDirectory: "build/web"`) with SPA route rewrites to `/index.html`.
 
-1. Open **Android Studio** → **Virtual Device Manager**.
-2. Click **Create Device** → Select **Pixel 8**.
-3. Choose **Android 15 (VanillaIceCream - API 35)** or **Android 14 (API 34)**.
-4. Launch emulator from CLI:
-   ```powershell
-   flutter emulators
-   flutter emulators --launch <emulator_id>
-   flutter run
-   ```
+- **GitHub Integration**: Connect `VIJAYAPANDIANT/promptbro-app` in Vercel with the repository root (`.`) as Root Directory — every push to `main` builds and deploys automatically.
+- **CLI Deploy**:
+  ```powershell
+  flutter build web --release
+  vercel deploy --prod
+  ```
+- **Live URL**: [https://promptbro-app.vercel.app](https://promptbro-app.vercel.app)
 
 ---
 
-## 🏗️ Building Release APK
-
-To create an optimized, release-ready Android APK:
+## 🤖 Android Setup & Release APK
 
 ```powershell
+# List or launch an Android emulator
+flutter emulators
+flutter emulators --launch <emulator_id>
+flutter run
+
+# Build optimized release APK
 flutter build apk --release
 ```
 
-The compiled APK will be output to:
-```
-build/app/outputs/flutter-apk/app-release.apk
-```
+Output path: `build/app/outputs/flutter-apk/app-release.apk`
 
 ---
 
-## 🧪 Running Automated Tests
+## 🧪 Automated Tests
 
-PromptBro includes unit tests covering model serialization, deserialization, and collections manipulation:
+Run static analysis and the full unit/widget test suite:
 
 ```powershell
+flutter analyze
 flutter test
 ```
 
-Expected output:
-```
-00:00 +0: Data Models Unit Tests PromptModel serialization & deserialization
-00:00 +1: Data Models Unit Tests CategoryModel deserialization
-00:00 +2: Data Models Unit Tests CollectionModel copyWith and manipulations
-00:00 +3: All tests passed!
-```
+Test coverage across `test/models_test.dart` and `test/app_fixes_test.dart` (7 tests):
+- `PromptModel`, `CategoryModel`, and `CollectionModel` serialization & `copyWith`
+- `SavedPromptIdsNotifier` Hive persistence
+- `LibraryScreen` immediate reactive updates on save/unsave
+- `SettingsScreen` Light Mode theme and scaffold switching
+- `CollectionsScreen` cover image picker dialog & cover rendering
 
 ---
 
-## 🎨 Design Tokens & UI Specs
+## 🎨 Design Tokens
 
-| Token | Hex Value | Preview | Role |
-|---|---|:---:|---|
-| **Primary** | `#6366F1` | 🟪 | Action buttons, active navigation indicators, brand accents |
-| **Background** | `#0F172A` | ⬛ | Dark mode background |
-| **Surface** | `#1E293B` | ◼️ | Card surfaces, bottom sheets, navigation bar |
-| **Accent** | `#22C55E` | 🟩 | Success notifications, copy confirmation badges |
-| **Divider** | `#334155` | ◽ | Card borders, dividers, subtle separators |
-| **Text Primary** | `#FFFFFF` | ⬜ | Main headers, titles, high-contrast labels |
-| **Text Secondary** | `#94A3B8` | 🔘 | Descriptions, timestamps, secondary captions |
-
----
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+| Token | Dark Mode | Light Mode | Role |
+|---|:---:|:---:|---|
+| **Primary** | `#6366F1` | `#6366F1` | Actions, active indicators, brand accents |
+| **Background** | `#0F172A` | `#F8FAFC` | Screen backgrounds |
+| **Surface** | `#1E293B` | `#FFFFFF` | Cards, dialogs, sheets, navigation bar |
+| **Accent** | `#22C55E` | `#22C55E` | Confirmation badges & status |
+| **Divider** | `#334155` | `#E2E8F0` | Borders and subtle separators |
+| **Text Primary** | `#FFFFFF` | `#0F172A` | Headers and primary labels |
+| **Text Secondary** | `#94A3B8` | `#475569` | Descriptions and secondary metadata |
 
 ---
 
 <div align="center">
 
-Made with 💙 by **Vijaya Pandian**
+Built with Flutter & Dart by **Vijaya Pandian**
 
 </div>
