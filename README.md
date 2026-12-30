@@ -275,6 +275,6 @@ Test coverage across `test/models_test.dart` and `test/app_fixes_test.dart` (7 t
 
 <div align="center">
 
-Built with Flutter & Dart by **Vijaya Pandian**
+Built with Flutter & Dart by **Vijayapandian T**
 
 </div>
