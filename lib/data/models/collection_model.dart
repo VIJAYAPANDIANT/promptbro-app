@@ -43,6 +43,7 @@ class CollectionModel extends HiveObject {
     String? createdAt,
     String? updatedAt,
     String? coverImage,
+    bool clearCoverImage = false,
   }) {
     return CollectionModel(
       id: id ?? this.id,
@@ -51,7 +52,7 @@ class CollectionModel extends HiveObject {
       promptIds: promptIds ?? this.promptIds,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      coverImage: coverImage ?? this.coverImage,
+      coverImage: clearCoverImage ? null : (coverImage ?? this.coverImage),
     );
   }
 }

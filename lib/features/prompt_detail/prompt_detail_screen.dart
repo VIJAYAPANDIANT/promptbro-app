@@ -9,6 +9,7 @@ import '../../core/utils/extensions.dart';
 import '../../data/models/prompt_model.dart';
 import '../../data/repositories/prompt_repository.dart';
 import '../../data/models/collection_model.dart';
+import '../../shared/widgets/collection_cover_image.dart';
 import '../collections/collections_screen.dart';
 import 'package:uuid/uuid.dart';
 
@@ -513,6 +514,7 @@ class _CollectionSheetState extends ConsumerState<_CollectionSheet> {
                           promptIds: [widget.prompt.id],
                           createdAt: DateTime.now().toIso8601String(),
                           updatedAt: DateTime.now().toIso8601String(),
+                          coverImage: widget.prompt.image,
                         );
                         widget.ref.read(promptRepositoryProvider).saveCollection(col);
                         widget.ref.read(collectionsNotifierProvider.notifier).refresh();
@@ -554,14 +556,16 @@ class _CollectionSheetState extends ConsumerState<_CollectionSheet> {
             ),
             Divider(color: context.dividerColor),
             ...widget.collections.map((col) => ListTile(
-              leading: Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: context.chipBgColor,
-                  borderRadius: BorderRadius.circular(10),
+              leading: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: SizedBox(
+                  width: 44,
+                  height: 44,
+                  child: CollectionCoverImage(
+                    imageSource: col.coverImage,
+                    iconSize: 20,
+                  ),
                 ),
-                child: Icon(Icons.collections_bookmark_outlined, color: context.textSecondaryColor),
               ),
               title: Text(col.name, style: TextStyle(color: context.textPrimaryColor, fontWeight: FontWeight.w600)),
               subtitle: Text('${col.promptIds.length} prompts', style: TextStyle(color: context.textSecondaryColor, fontSize: 12)),

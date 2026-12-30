@@ -13,8 +13,10 @@ import 'package:promptbro/core/theme/app_theme.dart';
 import 'package:promptbro/data/datasources/local_data_source.dart';
 import 'package:promptbro/data/models/collection_model.dart';
 import 'package:promptbro/data/repositories/prompt_repository.dart';
+import 'package:promptbro/features/collections/collections_screen.dart';
 import 'package:promptbro/features/library/library_screen.dart';
 import 'package:promptbro/features/settings/settings_screen.dart';
+import 'package:promptbro/shared/widgets/collection_cover_image.dart';
 
 class _InMemoryHiveService extends HiveService {
   final Set<String> _saved = {};
@@ -223,6 +225,69 @@ void main() {
       final context = tester.element(find.byType(SettingsScreen));
       expect(Theme.of(context).brightness, Brightness.light);
       expect(Theme.of(context).colorScheme.surface, const Color(AppColors.lightSurface));
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('Collections dialog exposes image option and renders cover image', (tester) async {
+      const tinyPngDataUri =
+          'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+      final hiveService = _InMemoryHiveService();
+      final container = ProviderContainer(
+        overrides: [
+          hiveServiceProvider.overrideWithValue(hiveService),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: ThemeMode.light,
+            home: const CollectionsScreen(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      await tester.tap(find.text('Create Collection'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text('New Collection'), findsOneWidget);
+      expect(find.text('Cover Image (optional)'), findsOneWidget);
+      expect(find.text('Choose Image'), findsOneWidget);
+      expect(find.text('Or paste image URL (https://...)'), findsOneWidget);
+
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Collection name'),
+        'My Visual Board',
+      );
+      await tester.enterText(
+        find.widgetWithText(TextField, 'Or paste image URL (https://...)'),
+        tinyPngDataUri,
+      );
+      await tester.tap(find.text('Create'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+
+      expect(find.text('My Visual Board'), findsOneWidget);
+      expect(find.byType(CollectionCoverImage), findsOneWidget);
+      final collections = container.read(collectionsNotifierProvider);
+      expect(collections.length, 1);
+      expect(collections.first.coverImage, tinyPngDataUri);
+
+      // Clearing cover image works via updateCoverImage(..., null)
+      container
+          .read(collectionsNotifierProvider.notifier)
+          .updateCoverImage(collections.first.id, null);
+      await tester.pump();
+      expect(container.read(collectionsNotifierProvider).first.coverImage, isNull);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
