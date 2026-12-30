@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/utils/extensions.dart';
 import '../../data/models/prompt_model.dart';
 import '../../data/repositories/prompt_repository.dart';
 import '../../shared/widgets/skeleton_loader.dart';
@@ -52,7 +53,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     final recentSearches = repo.getRecentSearches();
 
     return Scaffold(
-      backgroundColor: const Color(AppColors.background),
+      backgroundColor: context.bgColor,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -63,10 +64,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
+                  Text(
                     'Search',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: context.textPrimaryColor,
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
                     ),
@@ -83,7 +84,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                       }
                     },
                     onSubmitted: _onSearch,
-                    style: const TextStyle(color: Colors.white, fontSize: 16),
+                    style: TextStyle(color: context.textPrimaryColor, fontSize: 16),
                     decoration: InputDecoration(
                       hintText: 'Search prompts, categories, tags...',
                       prefixIcon: const Icon(Icons.search),
@@ -111,10 +112,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                           child: SkeletonLoader(height: 80, borderRadius: 12),
                         ),
                       ),
-                      error: (_, __) => const Center(
+                      error: (_, __) => Center(
                         child: Text(
                           'Error searching',
-                          style: TextStyle(color: Colors.white54),
+                          style: TextStyle(color: context.textSecondaryColor),
                         ),
                       ),
                       data: (results) => results.isEmpty
@@ -139,10 +140,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Text(
+                Text(
                   'Recent',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.textPrimaryColor,
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -152,9 +153,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ref.read(promptRepositoryProvider).clearRecentSearches();
                     setState(() {});
                   },
-                  child: const Text(
+                  child: Text(
                     'Clear',
-                    style: TextStyle(color: Color(AppColors.textSecondary), fontSize: 14),
+                    style: TextStyle(color: context.textSecondaryColor, fontSize: 14),
                   ),
                 ),
               ],
@@ -182,10 +183,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ],
 
           // Trending
-          const Text(
+          Text(
             'Trending',
             style: TextStyle(
-              color: Colors.white,
+              color: context.textPrimaryColor,
               fontSize: 17,
               fontWeight: FontWeight.w700,
             ),
@@ -218,8 +219,8 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
           child: Text(
             '${results.length} results',
-            style: const TextStyle(
-              color: Color(AppColors.textSecondary),
+            style: TextStyle(
+              color: context.textSecondaryColor,
               fontSize: 14,
             ),
           ),
@@ -248,16 +249,16 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.search_off, size: 64, color: Color(AppColors.textMuted)),
+          Icon(Icons.search_off, size: 64, color: context.textMutedColor),
           const SizedBox(height: 16),
           Text(
             'No results for "$query"',
-            style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600),
+            style: TextStyle(color: context.textPrimaryColor, fontSize: 17, fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Try different keywords or browse categories',
-            style: TextStyle(color: Color(AppColors.textSecondary), fontSize: 14),
+            style: TextStyle(color: context.textSecondaryColor, fontSize: 14),
             textAlign: TextAlign.center,
           ),
         ],
@@ -286,24 +287,24 @@ class _SearchChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         decoration: BoxDecoration(
-          color: const Color(AppColors.surface),
+          color: context.surfaceColor,
           borderRadius: BorderRadius.circular(100),
-          border: Border.all(color: const Color(AppColors.divider)),
+          border: Border.all(color: context.dividerColor),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: const Color(AppColors.textSecondary)),
+            Icon(icon, size: 14, color: context.textSecondaryColor),
             const SizedBox(width: 6),
             Text(
               label,
-              style: const TextStyle(color: Colors.white, fontSize: 14),
+              style: TextStyle(color: context.textPrimaryColor, fontSize: 14),
             ),
             if (onDelete != null) ...[
               const SizedBox(width: 6),
               GestureDetector(
                 onTap: onDelete,
-                child: const Icon(Icons.close, size: 14, color: Colors.white54),
+                child: Icon(Icons.close, size: 14, color: context.textSecondaryColor),
               ),
             ],
           ],
@@ -324,9 +325,9 @@ class PromptListTile extends ConsumerWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: const Color(AppColors.surface),
+          color: context.surfaceColor,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(AppColors.divider)),
+          border: Border.all(color: context.dividerColor),
         ),
         child: Row(
           children: [
@@ -358,8 +359,8 @@ class PromptListTile extends ConsumerWidget {
                 children: [
                   Text(
                     prompt.title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.textPrimaryColor,
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                     ),
@@ -385,25 +386,25 @@ class PromptListTile extends ConsumerWidget {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      const Icon(Icons.favorite, size: 12, color: Color(AppColors.textMuted)),
+                      Icon(Icons.favorite, size: 12, color: context.textMutedColor),
                       const SizedBox(width: 3),
                       Text(
                         '${prompt.likes}',
-                        style: const TextStyle(color: Color(AppColors.textSecondary), fontSize: 12),
+                        style: TextStyle(color: context.textSecondaryColor, fontSize: 12),
                       ),
                       const SizedBox(width: 12),
-                      const Icon(Icons.copy, size: 12, color: Color(AppColors.textMuted)),
+                      Icon(Icons.copy, size: 12, color: context.textMutedColor),
                       const SizedBox(width: 3),
                       Text(
                         '${prompt.copies}',
-                        style: const TextStyle(color: Color(AppColors.textSecondary), fontSize: 12),
+                        style: TextStyle(color: context.textSecondaryColor, fontSize: 12),
                       ),
                     ],
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Colors.white38),
+            Icon(Icons.chevron_right, color: context.textMutedColor),
           ],
         ),
       ),

@@ -3,46 +3,78 @@ import 'package:google_fonts/google_fonts.dart';
 import '../constants/app_colors.dart';
 
 class AppTheme {
-  static ThemeData get darkTheme {
+  static ThemeData get darkTheme => _buildTheme(
+        brightness: Brightness.dark,
+        backgroundColor: const Color(AppColors.background),
+        surfaceColor: const Color(AppColors.surface),
+        textPrimary: const Color(AppColors.textPrimary),
+        textSecondary: const Color(AppColors.textSecondary),
+        textMuted: const Color(AppColors.textMuted),
+        dividerColor: const Color(AppColors.divider),
+        chipBgColor: const Color(AppColors.chipBg),
+      );
+
+  static ThemeData get lightTheme => _buildTheme(
+        brightness: Brightness.light,
+        backgroundColor: const Color(AppColors.lightBackground),
+        surfaceColor: const Color(AppColors.lightSurface),
+        textPrimary: const Color(AppColors.lightTextPrimary),
+        textSecondary: const Color(AppColors.lightTextSecondary),
+        textMuted: const Color(AppColors.lightTextMuted),
+        dividerColor: const Color(AppColors.lightDivider),
+        chipBgColor: const Color(AppColors.lightChipBg),
+      );
+
+  static ThemeData _buildTheme({
+    required Brightness brightness,
+    required Color backgroundColor,
+    required Color surfaceColor,
+    required Color textPrimary,
+    required Color textSecondary,
+    required Color textMuted,
+    required Color dividerColor,
+    required Color chipBgColor,
+  }) {
     const primaryColor = Color(AppColors.primary);
-    const backgroundColor = Color(AppColors.background);
-    const surfaceColor = Color(AppColors.surface);
-    const textColor = Color(AppColors.textPrimary);
+    final baseTextTheme = brightness == Brightness.dark
+        ? ThemeData.dark().textTheme
+        : ThemeData.light().textTheme;
 
     return ThemeData(
       useMaterial3: true,
-      brightness: Brightness.dark,
-      colorScheme: const ColorScheme.dark(
+      brightness: brightness,
+      colorScheme: ColorScheme(
+        brightness: brightness,
         primary: primaryColor,
-        secondary: Color(AppColors.accent),
+        onPrimary: Colors.white,
+        secondary: const Color(AppColors.accent),
+        onSecondary: Colors.white,
+        error: const Color(AppColors.error),
+        onError: Colors.white,
         surface: surfaceColor,
-        onPrimary: textColor,
-        onSecondary: textColor,
-        onSurface: textColor,
-        error: Color(AppColors.error),
+        onSurface: textPrimary,
       ),
       scaffoldBackgroundColor: backgroundColor,
-      textTheme: GoogleFonts.interTextTheme(
-        ThemeData.dark().textTheme,
-      ).apply(
-        bodyColor: textColor,
-        displayColor: textColor,
+      textTheme: GoogleFonts.interTextTheme(baseTextTheme).apply(
+        bodyColor: textPrimary,
+        displayColor: textPrimary,
       ),
       appBarTheme: AppBarTheme(
         backgroundColor: backgroundColor,
+        foregroundColor: textPrimary,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        iconTheme: const IconThemeData(color: textColor),
+        iconTheme: IconThemeData(color: textPrimary),
         titleTextStyle: GoogleFonts.inter(
-          color: textColor,
+          color: textPrimary,
           fontSize: 20,
           fontWeight: FontWeight.w700,
         ),
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        backgroundColor: Color(AppColors.surface),
+      bottomNavigationBarTheme: BottomNavigationBarThemeData(
+        backgroundColor: surfaceColor,
         selectedItemColor: primaryColor,
-        unselectedItemColor: Color(AppColors.textMuted),
+        unselectedItemColor: textMuted,
         type: BottomNavigationBarType.fixed,
         elevation: 0,
       ),
@@ -58,7 +90,7 @@ class AppTheme {
             );
           }
           return GoogleFonts.inter(
-            color: const Color(AppColors.textMuted),
+            color: textMuted,
             fontSize: 12,
             fontWeight: FontWeight.w500,
           );
@@ -67,7 +99,7 @@ class AppTheme {
           if (states.contains(WidgetState.selected)) {
             return const IconThemeData(color: primaryColor, size: 24);
           }
-          return const IconThemeData(color: Color(AppColors.textMuted), size: 24);
+          return IconThemeData(color: textMuted, size: 24);
         }),
       ),
       cardTheme: CardThemeData(
@@ -78,9 +110,9 @@ class AppTheme {
         ),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: const Color(AppColors.chipBg),
+        backgroundColor: chipBgColor,
         labelStyle: GoogleFonts.inter(
-          color: const Color(AppColors.textSecondary),
+          color: textSecondary,
           fontSize: 12,
           fontWeight: FontWeight.w500,
         ),
@@ -99,80 +131,62 @@ class AppTheme {
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
-          borderSide: const BorderSide(color: Color(AppColors.divider)),
+          borderSide: BorderSide(color: dividerColor),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(14),
           borderSide: const BorderSide(color: primaryColor, width: 1.5),
         ),
         hintStyle: GoogleFonts.inter(
-          color: const Color(AppColors.textMuted),
+          color: textMuted,
           fontSize: 15,
         ),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        prefixIconColor: const Color(AppColors.textMuted),
+        prefixIconColor: textMuted,
       ),
-      dividerTheme: const DividerThemeData(
-        color: Color(AppColors.divider),
+      dividerTheme: DividerThemeData(
+        color: dividerColor,
         thickness: 1,
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: surfaceColor,
-        contentTextStyle: GoogleFonts.inter(color: textColor, fontSize: 14),
+        contentTextStyle: GoogleFonts.inter(color: textPrimary, fontSize: 14),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         behavior: SnackBarBehavior.floating,
         elevation: 4,
       ),
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: primaryColor,
-        foregroundColor: textColor,
+        foregroundColor: Colors.white,
         elevation: 4,
       ),
-      iconButtonTheme: const IconButtonThemeData(
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: primaryColor,
+          foregroundColor: Colors.white,
+        ),
+      ),
+      iconButtonTheme: IconButtonThemeData(
         style: ButtonStyle(
-          foregroundColor: WidgetStatePropertyAll(textColor),
+          foregroundColor: WidgetStatePropertyAll(textPrimary),
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: surfaceColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         titleTextStyle: GoogleFonts.inter(
-          color: textColor,
+          color: textPrimary,
           fontSize: 18,
           fontWeight: FontWeight.w700,
         ),
         contentTextStyle: GoogleFonts.inter(
-          color: const Color(AppColors.textSecondary),
+          color: textSecondary,
           fontSize: 14,
         ),
       ),
-    );
-  }
-
-  static ThemeData get lightTheme {
-    const primaryColor = Color(AppColors.primary);
-
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.light,
-      colorScheme: const ColorScheme.light(
-        primary: primaryColor,
-        secondary: Color(AppColors.accent),
-        surface: Colors.white,
-        onPrimary: Colors.white,
-        error: Color(AppColors.error),
-      ),
-      scaffoldBackgroundColor: const Color(0xFFF8FAFC),
-      textTheme: GoogleFonts.interTextTheme(ThemeData.light().textTheme),
-      appBarTheme: AppBarTheme(
-        backgroundColor: Colors.white,
+      bottomSheetTheme: BottomSheetThemeData(
+        backgroundColor: surfaceColor,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        titleTextStyle: GoogleFonts.inter(
-          color: const Color(0xFF0F172A),
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-        ),
       ),
     );
   }

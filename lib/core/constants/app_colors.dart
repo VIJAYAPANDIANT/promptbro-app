@@ -13,6 +13,15 @@ class AppColors {
   static const cardBg = 0xFF1E293B;       // Card background
   static const chipBg = 0xFF334155;       // Chip background
 
+  // Light palette
+  static const lightBackground = 0xFFF8FAFC; // Slate 50
+  static const lightSurface = 0xFFFFFFFF; // White
+  static const lightTextPrimary = 0xFF0F172A; // Slate 900
+  static const lightTextSecondary = 0xFF475569; // Slate 600
+  static const lightTextMuted = 0xFF64748B; // Slate 500
+  static const lightDivider = 0xFFE2E8F0; // Slate 200
+  static const lightChipBg = 0xFFE2E8F0; // Slate 200
+
   // Category colors
   static const categoryColors = [
     0xFF6366F1, // Indigo

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:uuid/uuid.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/extensions.dart';
 import '../../data/models/collection_model.dart';
 import '../../data/repositories/prompt_repository.dart';
 
@@ -52,7 +53,7 @@ class CollectionsScreen extends ConsumerWidget {
     final collections = ref.watch(collectionsNotifierProvider);
 
     return Scaffold(
-      backgroundColor: const Color(AppColors.background),
+      backgroundColor: context.bgColor,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -61,10 +62,10 @@ class CollectionsScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
               child: Row(
                 children: [
-                  const Text(
+                  Text(
                     'Collections',
                     style: TextStyle(
-                      color: Colors.white,
+                      color: context.textPrimaryColor,
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
                     ),
@@ -119,16 +120,16 @@ class CollectionsScreen extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.collections_bookmark_outlined, size: 80, color: Colors.white12),
+          Icon(Icons.collections_bookmark_outlined, size: 80, color: context.textMutedColor.withAlpha(100)),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'No collections yet',
-            style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+            style: TextStyle(color: context.textPrimaryColor, fontSize: 20, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Create boards to organize your favorite prompts',
-            style: TextStyle(color: Color(AppColors.textSecondary), fontSize: 14),
+            style: TextStyle(color: context.textSecondaryColor, fontSize: 14),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
@@ -162,13 +163,13 @@ class CollectionsScreen extends ConsumerWidget {
             TextField(
               controller: nameCtrl,
               autofocus: true,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.textPrimaryColor),
               decoration: const InputDecoration(hintText: 'Collection name'),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: descCtrl,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.textPrimaryColor),
               decoration: const InputDecoration(hintText: 'Description (optional)'),
             ),
           ],
@@ -188,7 +189,10 @@ class CollectionsScreen extends ConsumerWidget {
                 Navigator.pop(ctx);
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(AppColors.primary)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(AppColors.primary),
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Create'),
           ),
         ],
@@ -214,9 +218,9 @@ class _CollectionCard extends StatelessWidget {
       onLongPress: () => _showOptions(context),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(AppColors.surface),
+          color: context.surfaceColor,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: const Color(AppColors.divider)),
+          border: Border.all(color: context.dividerColor),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -251,8 +255,8 @@ class _CollectionCard extends StatelessWidget {
                 children: [
                   Text(
                     collection.name,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.textPrimaryColor,
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
                     ),
@@ -262,8 +266,8 @@ class _CollectionCard extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     '${collection.promptIds.length} prompts',
-                    style: const TextStyle(
-                      color: Color(AppColors.textSecondary),
+                    style: TextStyle(
+                      color: context.textSecondaryColor,
                       fontSize: 12,
                     ),
                   ),
@@ -279,7 +283,7 @@ class _CollectionCard extends StatelessWidget {
   void _showOptions(BuildContext context) {
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(AppColors.surface),
+      backgroundColor: context.surfaceColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -287,10 +291,10 @@ class _CollectionCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           const SizedBox(height: 8),
-          Container(width: 40, height: 4, decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(2))),
+          Container(width: 40, height: 4, decoration: BoxDecoration(color: context.dividerColor, borderRadius: BorderRadius.circular(2))),
           ListTile(
-            leading: const Icon(Icons.edit_outlined, color: Colors.white),
-            title: const Text('Rename', style: TextStyle(color: Colors.white)),
+            leading: Icon(Icons.edit_outlined, color: context.textPrimaryColor),
+            title: Text('Rename', style: TextStyle(color: context.textPrimaryColor)),
             onTap: () {
               Navigator.pop(ctx);
               _showRenameDialog(context);
@@ -319,7 +323,7 @@ class _CollectionCard extends StatelessWidget {
         content: TextField(
           controller: ctrl,
           autofocus: true,
-          style: const TextStyle(color: Colors.white),
+          style: TextStyle(color: context.textPrimaryColor),
           decoration: const InputDecoration(hintText: 'New name'),
         ),
         actions: [
@@ -331,7 +335,10 @@ class _CollectionCard extends StatelessWidget {
                 Navigator.pop(ctx);
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(AppColors.primary)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(AppColors.primary),
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Rename'),
           ),
         ],

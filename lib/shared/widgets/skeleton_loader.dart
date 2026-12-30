@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import '../../core/constants/app_colors.dart';
+import '../../core/utils/extensions.dart';
 
 class SkeletonLoader extends StatelessWidget {
   final double height;
@@ -20,14 +20,16 @@ class SkeletonLoader extends StatelessWidget {
       width: width ?? double.infinity,
       height: height,
       decoration: BoxDecoration(
-        color: const Color(AppColors.surface),
+        color: context.surfaceColor,
         borderRadius: BorderRadius.circular(borderRadius),
       ),
     )
         .animate(onPlay: (controller) => controller.repeat())
         .shimmer(
           duration: 1500.ms,
-          color: const Color(0x0DFFFFFF),
+          color: context.isDark
+              ? const Color(0x0DFFFFFF)
+              : const Color(0x140F172A),
           angle: 45,
         );
   }
@@ -42,7 +44,7 @@ class SkeletonPromptCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(AppColors.surface),
+        color: context.surfaceColor,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(

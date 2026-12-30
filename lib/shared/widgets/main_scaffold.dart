@@ -1,17 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import '../../core/constants/app_colors.dart';
+import '../../core/utils/extensions.dart';
 
-class MainScaffold extends StatefulWidget {
+class MainScaffold extends StatelessWidget {
   final Widget child;
   const MainScaffold({super.key, required this.child});
-
-  @override
-  State<MainScaffold> createState() => _MainScaffoldState();
-}
-
-class _MainScaffoldState extends State<MainScaffold> {
-  int _currentIndex = 0;
 
   static const _tabs = [
     '/home',
@@ -21,30 +14,33 @@ class _MainScaffoldState extends State<MainScaffold> {
     '/library',
   ];
 
-  void _onTap(int index) {
-    setState(() => _currentIndex = index);
-    context.go(_tabs[index]);
+  int _indexForLocation(String location) {
+    final idx = _tabs.indexWhere((t) => location.startsWith(t));
+    return idx >= 0 ? idx : 0;
   }
 
   @override
   Widget build(BuildContext context) {
+    final location = GoRouterState.of(context).uri.path;
+    final currentIndex = _indexForLocation(location);
+
     return Scaffold(
-      body: widget.child,
+      body: child,
       bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: Color(AppColors.surface),
+        decoration: BoxDecoration(
+          color: context.surfaceColor,
           border: Border(
             top: BorderSide(
-              color: Color(AppColors.divider),
+              color: context.dividerColor,
               width: 0.5,
             ),
           ),
         ),
         child: SafeArea(
           child: NavigationBar(
-            selectedIndex: _currentIndex,
-            onDestinationSelected: _onTap,
-            backgroundColor: const Color(AppColors.surface),
+            selectedIndex: currentIndex,
+            onDestinationSelected: (index) => context.go(_tabs[index]),
+            backgroundColor: context.surfaceColor,
             surfaceTintColor: Colors.transparent,
             elevation: 0,
             height: 65,

@@ -58,15 +58,15 @@ class HiveService {
   }
 
   // --- Recent Searches ---
-  void addRecentSearch(String query) {
+  Future<void> addRecentSearch(String query) async {
     if (query.trim().isEmpty) return;
     final existing = _recentSearchesBox.values.toList();
     existing.remove(query);
     if (existing.length >= 10) existing.removeLast();
-    _recentSearchesBox.clear();
-    _recentSearchesBox.put(query, query);
+    await _recentSearchesBox.clear();
+    await _recentSearchesBox.put(query, query);
     for (final s in existing) {
-      _recentSearchesBox.put(s, s);
+      await _recentSearchesBox.put(s, s);
     }
   }
 
@@ -75,14 +75,14 @@ class HiveService {
   List<String> getRecentSearches() => _recentSearchesBox.values.toList();
 
   // --- Recently Viewed ---
-  void addRecentlyViewed(String promptId) {
+  Future<void> addRecentlyViewed(String promptId) async {
     final existing = _recentlyViewedBox.values.toList();
     existing.remove(promptId);
     if (existing.length >= 20) existing.removeLast();
-    _recentlyViewedBox.clear();
-    _recentlyViewedBox.put(promptId, promptId);
+    await _recentlyViewedBox.clear();
+    await _recentlyViewedBox.put(promptId, promptId);
     for (final id in existing) {
-      _recentlyViewedBox.put(id, id);
+      await _recentlyViewedBox.put(id, id);
     }
   }
 

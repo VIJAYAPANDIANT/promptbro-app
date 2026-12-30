@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/extensions.dart';
 import '../../data/models/category_model.dart';
 import '../../data/repositories/prompt_repository.dart';
 
@@ -18,17 +19,17 @@ class CategoriesScreen extends ConsumerWidget {
     final categoriesAsync = ref.watch(categoriesProvider);
 
     return Scaffold(
-      backgroundColor: const Color(AppColors.background),
+      backgroundColor: context.bgColor,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 20),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 20),
               child: Text(
                 'Categories',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.textPrimaryColor,
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                 ),
@@ -39,8 +40,8 @@ class CategoriesScreen extends ConsumerWidget {
                 loading: () => const Center(
                   child: CircularProgressIndicator(color: Color(AppColors.primary)),
                 ),
-                error: (_, __) => const Center(
-                  child: Text('Error', style: TextStyle(color: Colors.white54)),
+                error: (_, __) => Center(
+                  child: Text('Error', style: TextStyle(color: context.textSecondaryColor)),
                 ),
                 data: (categories) => GridView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 100),
@@ -84,8 +85,8 @@ class _CategoryCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              color.withAlpha(204),
-              color.withAlpha(102),
+              color.withAlpha(context.isDark ? 204 : 235),
+              color.withAlpha(context.isDark ? 102 : 175),
             ],
           ),
           borderRadius: BorderRadius.circular(18),

@@ -61,6 +61,7 @@ class LocalDataSource {
 
   Future<List<PromptModel>> getPromptsByIds(List<String> ids) async {
     final all = await getPrompts();
-    return all.where((p) => ids.contains(p.id)).toList();
+    final byId = {for (final prompt in all) prompt.id: prompt};
+    return ids.map((id) => byId[id]).whereType<PromptModel>().toList();
   }
 }

@@ -3,20 +3,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/extensions.dart';
+import '../../data/datasources/local_data_source.dart';
 import '../../data/models/prompt_model.dart';
 import '../../data/repositories/prompt_repository.dart';
 import '../../shared/widgets/prompt_card.dart';
 
 final savedPromptsProvider = FutureProvider<List<PromptModel>>((ref) async {
-  return ref.read(promptRepositoryProvider).getSavedPrompts();
+  final ids = ref.watch(savedPromptIdsProvider);
+  return ref.read(localDataSourceProvider).getPromptsByIds(ids);
 });
 
 final likedPromptsProvider = FutureProvider<List<PromptModel>>((ref) async {
-  return ref.read(promptRepositoryProvider).getLikedPrompts();
+  final ids = ref.watch(likedPromptIdsProvider);
+  return ref.read(localDataSourceProvider).getPromptsByIds(ids);
 });
 
 final recentlyViewedPromptsProvider = FutureProvider<List<PromptModel>>((ref) async {
-  return ref.read(promptRepositoryProvider).getRecentlyViewed();
+  final ids = ref.watch(recentlyViewedIdsProvider);
+  return ref.read(localDataSourceProvider).getPromptsByIds(ids);
 });
 
 class LibraryScreen extends ConsumerStatefulWidget {
@@ -45,17 +50,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(AppColors.background),
+      backgroundColor: context.bgColor,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 12),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
               child: Text(
                 'Library',
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.textPrimaryColor,
                   fontSize: 28,
                   fontWeight: FontWeight.w800,
                 ),
@@ -65,8 +70,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 16),
               decoration: BoxDecoration(
-                color: const Color(AppColors.surface),
+                color: context.surfaceColor,
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: context.dividerColor, width: 0.5),
               ),
               child: TabBar(
                 controller: _tabController,
@@ -76,7 +82,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                 ),
                 indicatorSize: TabBarIndicatorSize.tab,
                 labelColor: Colors.white,
-                unselectedLabelColor: const Color(AppColors.textSecondary),
+                unselectedLabelColor: context.textSecondaryColor,
                 labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                 dividerColor: Colors.transparent,
                 padding: const EdgeInsets.all(4),
@@ -119,19 +125,19 @@ class _PromptGrid extends ConsumerWidget {
       loading: () => const Center(
         child: CircularProgressIndicator(color: Color(AppColors.primary)),
       ),
-      error: (_, __) => const Center(
-        child: Text('Error', style: TextStyle(color: Colors.white54)),
+      error: (_, __) => Center(
+        child: Text('Error', style: TextStyle(color: context.textSecondaryColor)),
       ),
       data: (prompts) => prompts.isEmpty
           ? Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.inbox_outlined, size: 64, color: Colors.white12),
+                  Icon(Icons.inbox_outlined, size: 64, color: context.textMutedColor.withAlpha(100)),
                   const SizedBox(height: 16),
                   Text(
                     emptyLabel,
-                    style: const TextStyle(color: Colors.white54, fontSize: 15),
+                    style: TextStyle(color: context.textSecondaryColor, fontSize: 15),
                     textAlign: TextAlign.center,
                   ),
                 ],

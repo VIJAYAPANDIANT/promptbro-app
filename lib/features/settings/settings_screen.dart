@@ -4,7 +4,9 @@ import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/services/prefs_service.dart';
+import '../../core/utils/extensions.dart';
 import '../../data/repositories/prompt_repository.dart';
+import '../collections/collections_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -14,10 +16,10 @@ class SettingsScreen extends ConsumerWidget {
     final themeMode = ref.watch(themeModeProvider);
 
     return Scaffold(
-      backgroundColor: const Color(AppColors.background),
+      backgroundColor: context.bgColor,
       appBar: AppBar(
         title: const Text('Settings'),
-        backgroundColor: const Color(AppColors.background),
+        backgroundColor: context.bgColor,
         surfaceTintColor: Colors.transparent,
       ),
       body: ListView(
@@ -33,14 +35,14 @@ class SettingsScreen extends ConsumerWidget {
                 selected: themeMode == ThemeMode.dark,
                 onTap: () => ref.read(themeModeProvider.notifier).setTheme(ThemeMode.dark),
               ),
-              const Divider(height: 1, color: Color(AppColors.divider)),
+              Divider(height: 1, color: context.dividerColor),
               _ThemeOption(
                 label: 'Light Mode',
                 icon: Icons.light_mode_outlined,
                 selected: themeMode == ThemeMode.light,
                 onTap: () => ref.read(themeModeProvider.notifier).setTheme(ThemeMode.light),
               ),
-              const Divider(height: 1, color: Color(AppColors.divider)),
+              Divider(height: 1, color: context.dividerColor),
               _ThemeOption(
                 label: 'System Default',
                 icon: Icons.brightness_auto_outlined,
@@ -57,9 +59,9 @@ class SettingsScreen extends ConsumerWidget {
           _SettingsCard(
             children: [
               ListTile(
-                leading: const Icon(Icons.delete_sweep_outlined, color: Colors.white),
-                title: const Text('Clear Search History', style: TextStyle(color: Colors.white)),
-                subtitle: const Text('Remove all recent searches', style: TextStyle(color: Color(AppColors.textSecondary), fontSize: 12)),
+                leading: Icon(Icons.delete_sweep_outlined, color: context.textPrimaryColor),
+                title: Text('Clear Search History', style: TextStyle(color: context.textPrimaryColor)),
+                subtitle: Text('Remove all recent searches', style: TextStyle(color: context.textSecondaryColor, fontSize: 12)),
                 onTap: () {
                   ref.read(promptRepositoryProvider).clearRecentSearches();
                   ScaffoldMessenger.of(context).showSnackBar(
@@ -67,11 +69,11 @@ class SettingsScreen extends ConsumerWidget {
                   );
                 },
               ),
-              const Divider(height: 1, color: Color(AppColors.divider)),
+              Divider(height: 1, color: context.dividerColor),
               ListTile(
                 leading: const Icon(Icons.restore_outlined, color: Color(AppColors.error)),
                 title: const Text('Reset App Data', style: TextStyle(color: Color(AppColors.error))),
-                subtitle: const Text('Clears all saved, liked, and collections', style: TextStyle(color: Color(AppColors.textSecondary), fontSize: 12)),
+                subtitle: Text('Clears all saved, liked, and collections', style: TextStyle(color: context.textSecondaryColor, fontSize: 12)),
                 onTap: () => _showResetDialog(context, ref),
               ),
             ],
@@ -81,23 +83,23 @@ class SettingsScreen extends ConsumerWidget {
 
           // About section
           const _SectionHeader(title: 'About'),
-          const _SettingsCard(
+          _SettingsCard(
             children: [
               ListTile(
-                leading: Icon(Icons.info_outline, color: Colors.white),
-                title: Text('Version', style: TextStyle(color: Colors.white)),
+                leading: Icon(Icons.info_outline, color: context.textPrimaryColor),
+                title: Text('Version', style: TextStyle(color: context.textPrimaryColor)),
                 trailing: Text(
                   AppConstants.version,
-                  style: TextStyle(color: Color(AppColors.textSecondary)),
+                  style: TextStyle(color: context.textSecondaryColor),
                 ),
               ),
-              Divider(height: 1, color: Color(AppColors.divider)),
+              Divider(height: 1, color: context.dividerColor),
               ListTile(
-                leading: Icon(Icons.auto_awesome_outlined, color: Colors.white),
-                title: Text('PromptBro', style: TextStyle(color: Colors.white)),
+                leading: Icon(Icons.auto_awesome_outlined, color: context.textPrimaryColor),
+                title: Text('PromptBro', style: TextStyle(color: context.textPrimaryColor)),
                 subtitle: Text(
                   AppConstants.tagline,
-                  style: TextStyle(color: Color(AppColors.textSecondary), fontSize: 12),
+                  style: TextStyle(color: context.textSecondaryColor, fontSize: 12),
                 ),
               ),
             ],
@@ -123,9 +125,9 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 10),
-                const Text('PromptBro', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                Text('PromptBro', style: TextStyle(color: context.textPrimaryColor, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 4),
-                const Text(AppConstants.tagline, style: TextStyle(color: Color(AppColors.textMuted), fontSize: 12)),
+                Text(AppConstants.tagline, style: TextStyle(color: context.textMutedColor, fontSize: 12)),
               ],
             ),
           ).animate().fadeIn(duration: 600.ms),
@@ -150,6 +152,10 @@ class SettingsScreen extends ConsumerWidget {
           ElevatedButton(
             onPressed: () async {
               await ref.read(promptRepositoryProvider).clearAllData();
+              ref.read(savedPromptIdsProvider.notifier).clear();
+              ref.read(likedPromptIdsProvider.notifier).clear();
+              ref.read(recentlyViewedIdsProvider.notifier).clear();
+              ref.read(collectionsNotifierProvider.notifier).refresh();
               if (ctx.mounted) {
                 Navigator.pop(ctx);
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -157,7 +163,10 @@ class SettingsScreen extends ConsumerWidget {
                 );
               }
             },
-            style: ElevatedButton.styleFrom(backgroundColor: const Color(AppColors.error)),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(AppColors.error),
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Reset'),
           ),
         ],
@@ -176,8 +185,8 @@ class _SectionHeader extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8, left: 4),
       child: Text(
         title.toUpperCase(),
-        style: const TextStyle(
-          color: Color(AppColors.textMuted),
+        style: TextStyle(
+          color: context.textMutedColor,
           fontSize: 12,
           fontWeight: FontWeight.w700,
           letterSpacing: 1.2,
@@ -193,12 +202,13 @@ class _SettingsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(AppColors.surface),
+    return Material(
+      color: context.surfaceColor,
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(AppColors.divider)),
+        side: BorderSide(color: context.dividerColor),
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(children: children),
     );
   }
@@ -220,11 +230,11 @@ class _ThemeOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: selected ? const Color(AppColors.primary) : Colors.white),
+      leading: Icon(icon, color: selected ? const Color(AppColors.primary) : context.textPrimaryColor),
       title: Text(
         label,
         style: TextStyle(
-          color: selected ? const Color(AppColors.primary) : Colors.white,
+          color: selected ? const Color(AppColors.primary) : context.textPrimaryColor,
           fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
         ),
       ),

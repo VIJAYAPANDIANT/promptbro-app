@@ -4,6 +4,7 @@ import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/extensions.dart';
 import '../../data/models/prompt_model.dart';
 import '../../data/repositories/prompt_repository.dart';
 import '../../shared/widgets/prompt_card.dart';
@@ -44,14 +45,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final promptsAsync = ref.watch(homePromptsProvider);
 
     return Scaffold(
-      backgroundColor: const Color(AppColors.background),
+      backgroundColor: context.bgColor,
       body: NestedScrollView(
         controller: _scrollController,
         headerSliverBuilder: (context, innerBoxIsScrolled) => [
           SliverAppBar(
             floating: true,
             snap: true,
-            backgroundColor: const Color(AppColors.background),
+            backgroundColor: context.bgColor,
             surfaceTintColor: Colors.transparent,
             title: Row(
               children: [
@@ -76,10 +77,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                const Text(
+                Text(
                   'PromptBro',
                   style: TextStyle(
-                    color: Colors.white,
+                    color: context.textPrimaryColor,
                     fontSize: 22,
                     fontWeight: FontWeight.w800,
                     letterSpacing: -0.5,
@@ -90,9 +91,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             actions: [
               IconButton(
                 onPressed: () => context.push('/settings'),
-                icon: const Icon(
+                icon: Icon(
                   Icons.settings_outlined,
-                  color: Colors.white,
+                  color: context.textPrimaryColor,
                 ),
               ),
             ],
@@ -100,16 +101,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ],
         body: promptsAsync.when(
           loading: () => _buildSkeletonGrid(),
-          error: (err, _) => const Center(
+          error: (err, _) => Center(
             child: Text(
               'Error loading prompts',
-              style: TextStyle(color: Color(AppColors.textSecondary)),
+              style: TextStyle(color: context.textSecondaryColor),
             ),
           ),
           data: (prompts) => RefreshIndicator(
             onRefresh: () => ref.refresh(homePromptsProvider.future),
             color: const Color(AppColors.primary),
-            backgroundColor: const Color(AppColors.surface),
+            backgroundColor: context.surfaceColor,
             child: MasonryGridView.count(
               crossAxisCount: 2,
               mainAxisSpacing: 12,

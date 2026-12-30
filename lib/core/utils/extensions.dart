@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../constants/app_colors.dart';
+
 extension StringExt on String {
   String get capitalize => isEmpty ? this : '${this[0].toUpperCase()}${substring(1)}';
   String get titleCase => split(' ').map((w) => w.capitalize).join(' ');
@@ -37,6 +39,21 @@ extension ContextExt on BuildContext {
   double get screenWidth => MediaQuery.of(this).size.width;
   double get screenHeight => MediaQuery.of(this).size.height;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
+  Color get bgColor => Theme.of(this).scaffoldBackgroundColor;
+  Color get surfaceColor => Theme.of(this).colorScheme.surface;
+  Color get textPrimaryColor => Theme.of(this).colorScheme.onSurface;
+  Color get textSecondaryColor => isDark
+      ? const Color(AppColors.textSecondary)
+      : const Color(AppColors.lightTextSecondary);
+  Color get textMutedColor => isDark
+      ? const Color(AppColors.textMuted)
+      : const Color(AppColors.lightTextMuted);
+  Color get dividerColor => isDark
+      ? const Color(AppColors.divider)
+      : const Color(AppColors.lightDivider);
+  Color get chipBgColor => isDark
+      ? const Color(AppColors.chipBg)
+      : const Color(AppColors.lightChipBg);
 
   void showSnack(String message, {bool isError = false}) {
     ScaffoldMessenger.of(this).showSnackBar(

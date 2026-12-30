@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/extensions.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -26,7 +27,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(AppColors.background),
+      backgroundColor: context.bgColor,
       body: SafeArea(
         child: Center(
           child: Column(
@@ -77,10 +78,10 @@ class _SplashScreenState extends State<SplashScreen> {
               const SizedBox(height: 24),
 
               // App name
-              const Text(
+              Text(
                 AppConstants.appName,
                 style: TextStyle(
-                  color: Colors.white,
+                  color: context.textPrimaryColor,
                   fontSize: 36,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
@@ -93,10 +94,10 @@ class _SplashScreenState extends State<SplashScreen> {
               const SizedBox(height: 8),
 
               // Tagline
-              const Text(
+              Text(
                 AppConstants.tagline,
                 style: TextStyle(
-                  color: Color(AppColors.textSecondary),
+                  color: context.textSecondaryColor,
                   fontSize: 16,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 0.5,
@@ -112,7 +113,7 @@ class _SplashScreenState extends State<SplashScreen> {
               SizedBox(
                 width: 120,
                 child: LinearProgressIndicator(
-                  backgroundColor: const Color(AppColors.surface),
+                  backgroundColor: context.surfaceColor,
                   valueColor: const AlwaysStoppedAnimation<Color>(
                     Color(AppColors.primary),
                   ),

@@ -5,50 +5,60 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/extensions.dart';
 import '../../data/models/prompt_model.dart';
 import '../../data/repositories/prompt_repository.dart';
 import '../../data/models/collection_model.dart';
+import '../collections/collections_screen.dart';
 import 'package:uuid/uuid.dart';
 
 final promptDetailProvider = FutureProvider.family<PromptModel?, String>((ref, id) async {
   return ref.read(promptRepositoryProvider).getPromptById(id);
 });
 
-final savedStateProvider = StateProvider.family<bool, String>((ref, id) {
-  return ref.read(promptRepositoryProvider).isPromptSaved(id);
-});
-
-final likedStateProvider = StateProvider.family<bool, String>((ref, id) {
-  return ref.read(promptRepositoryProvider).isPromptLiked(id);
-});
-
-class PromptDetailScreen extends ConsumerWidget {
+class PromptDetailScreen extends ConsumerStatefulWidget {
   final String promptId;
   const PromptDetailScreen({super.key, required this.promptId});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final promptAsync = ref.watch(promptDetailProvider(promptId));
-    final isSaved = ref.watch(savedStateProvider(promptId));
-    final isLiked = ref.watch(likedStateProvider(promptId));
+  ConsumerState<PromptDetailScreen> createState() => _PromptDetailScreenState();
+}
 
-    // Track recently viewed
-    ref.read(promptRepositoryProvider).addRecentlyViewed(promptId);
+class _PromptDetailScreenState extends ConsumerState<PromptDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() {
+      if (mounted) {
+        ref.read(recentlyViewedIdsProvider.notifier).record(widget.promptId);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final promptAsync = ref.watch(promptDetailProvider(widget.promptId));
+    final isSaved = ref.watch(
+      savedPromptIdsProvider.select((ids) => ids.contains(widget.promptId)),
+    );
+    final isLiked = ref.watch(
+      likedPromptIdsProvider.select((ids) => ids.contains(widget.promptId)),
+    );
 
     return promptAsync.when(
-      loading: () => const Scaffold(
-        backgroundColor: Color(AppColors.background),
-        body: Center(child: CircularProgressIndicator(color: Color(AppColors.primary))),
+      loading: () => Scaffold(
+        backgroundColor: context.bgColor,
+        body: const Center(child: CircularProgressIndicator(color: Color(AppColors.primary))),
       ),
-      error: (_, __) => const Scaffold(
-        backgroundColor: Color(AppColors.background),
-        body: Center(child: Text('Prompt not found', style: TextStyle(color: Colors.white))),
+      error: (_, __) => Scaffold(
+        backgroundColor: context.bgColor,
+        body: Center(child: Text('Prompt not found', style: TextStyle(color: context.textPrimaryColor))),
       ),
       data: (prompt) {
         if (prompt == null) {
-          return const Scaffold(
-            backgroundColor: Color(AppColors.background),
-            body: Center(child: Text('Not found', style: TextStyle(color: Colors.white))),
+          return Scaffold(
+            backgroundColor: context.bgColor,
+            body: Center(child: Text('Not found', style: TextStyle(color: context.textPrimaryColor))),
           );
         }
         return _PromptDetailBody(
@@ -76,14 +86,17 @@ class _PromptDetailBody extends ConsumerWidget {
     Clipboard.setData(ClipboardData(text: prompt.prompt));
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Row(
+        content: Row(
           children: [
-            Icon(Icons.check_circle, color: Color(AppColors.accent)),
-            SizedBox(width: 10),
-            Text('Prompt copied successfully!'),
+            const Icon(Icons.check_circle, color: Color(AppColors.accent)),
+            const SizedBox(width: 10),
+            Text(
+              'Prompt copied successfully!',
+              style: TextStyle(color: context.textPrimaryColor),
+            ),
           ],
         ),
-        backgroundColor: const Color(AppColors.surface),
+        backgroundColor: context.surfaceColor,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -102,7 +115,7 @@ class _PromptDetailBody extends ConsumerWidget {
     final collections = ref.read(promptRepositoryProvider).getCollections();
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(AppColors.surface),
+      backgroundColor: context.surfaceColor,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
@@ -117,14 +130,14 @@ class _PromptDetailBody extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
-      backgroundColor: const Color(AppColors.background),
+      backgroundColor: context.bgColor,
       body: CustomScrollView(
         slivers: [
           // Hero image app bar
           SliverAppBar(
             expandedHeight: 300,
             pinned: true,
-            backgroundColor: const Color(AppColors.background),
+            backgroundColor: context.bgColor,
             surfaceTintColor: Colors.transparent,
             flexibleSpace: FlexibleSpaceBar(
               background: Hero(
@@ -197,18 +210,18 @@ class _PromptDetailBody extends ConsumerWidget {
                         ),
                       ),
                       const Spacer(),
-                      const Icon(Icons.favorite, size: 16, color: Color(AppColors.textMuted)),
+                      Icon(Icons.favorite, size: 16, color: context.textMutedColor),
                       const SizedBox(width: 4),
                       Text(
                         '${prompt.likes}',
-                        style: const TextStyle(color: Color(AppColors.textSecondary), fontSize: 14),
+                        style: TextStyle(color: context.textSecondaryColor, fontSize: 14),
                       ),
                       const SizedBox(width: 12),
-                      const Icon(Icons.copy, size: 16, color: Color(AppColors.textMuted)),
+                      Icon(Icons.copy, size: 16, color: context.textMutedColor),
                       const SizedBox(width: 4),
                       Text(
                         '${prompt.copies}',
-                        style: const TextStyle(color: Color(AppColors.textSecondary), fontSize: 14),
+                        style: TextStyle(color: context.textSecondaryColor, fontSize: 14),
                       ),
                     ],
                   ),
@@ -217,8 +230,8 @@ class _PromptDetailBody extends ConsumerWidget {
                   // Title
                   Text(
                     prompt.title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.textPrimaryColor,
                       fontSize: 24,
                       fontWeight: FontWeight.w800,
                       height: 1.3,
@@ -230,8 +243,8 @@ class _PromptDetailBody extends ConsumerWidget {
                   // Description
                   Text(
                     prompt.description,
-                    style: const TextStyle(
-                      color: Color(AppColors.textSecondary),
+                    style: TextStyle(
+                      color: context.textSecondaryColor,
                       fontSize: 15,
                       height: 1.6,
                     ),
@@ -246,13 +259,13 @@ class _PromptDetailBody extends ConsumerWidget {
                     children: prompt.tags.map((tag) => Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                        color: const Color(AppColors.chipBg),
+                        color: context.chipBgColor,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
                         '#$tag',
-                        style: const TextStyle(
-                          color: Color(AppColors.textSecondary),
+                        style: TextStyle(
+                          color: context.textSecondaryColor,
                           fontSize: 12,
                           fontWeight: FontWeight.w500,
                         ),
@@ -368,40 +381,28 @@ class _PromptDetailBody extends ConsumerWidget {
                       // Save button
                       _ActionButton(
                         icon: isSaved ? Icons.bookmark : Icons.bookmark_border,
-                        color: isSaved ? const Color(AppColors.primary) : const Color(AppColors.surface),
-                        iconColor: isSaved ? Colors.white : const Color(AppColors.textSecondary),
-                        onTap: () {
-                          final repo = ref.read(promptRepositoryProvider);
-                          if (isSaved) {
-                            repo.unsavePrompt(prompt.id);
-                          } else {
-                            repo.savePrompt(prompt.id);
-                          }
-                          ref.read(savedStateProvider(prompt.id).notifier).state = !isSaved;
-                        },
+                        color: isSaved ? const Color(AppColors.primary) : context.surfaceColor,
+                        iconColor: isSaved ? Colors.white : context.textSecondaryColor,
+                        onTap: () => ref
+                            .read(savedPromptIdsProvider.notifier)
+                            .toggle(prompt.id),
                       ),
                       const SizedBox(width: 10),
                       // Like button
                       _ActionButton(
                         icon: isLiked ? Icons.favorite : Icons.favorite_border,
-                        color: isLiked ? const Color(0xFFEF4444) : const Color(AppColors.surface),
-                        iconColor: isLiked ? Colors.white : const Color(AppColors.textSecondary),
-                        onTap: () {
-                          final repo = ref.read(promptRepositoryProvider);
-                          if (isLiked) {
-                            repo.unlikePrompt(prompt.id);
-                          } else {
-                            repo.likePrompt(prompt.id);
-                          }
-                          ref.read(likedStateProvider(prompt.id).notifier).state = !isLiked;
-                        },
+                        color: isLiked ? const Color(0xFFEF4444) : context.surfaceColor,
+                        iconColor: isLiked ? Colors.white : context.textSecondaryColor,
+                        onTap: () => ref
+                            .read(likedPromptIdsProvider.notifier)
+                            .toggle(prompt.id),
                       ),
                       const SizedBox(width: 10),
                       // Add to collection
                       _ActionButton(
                         icon: Icons.add_to_photos_outlined,
-                        color: const Color(AppColors.surface),
-                        iconColor: const Color(AppColors.textSecondary),
+                        color: context.surfaceColor,
+                        iconColor: context.textSecondaryColor,
                         onTap: () => _showAddToCollection(context, ref),
                       ),
                     ],
@@ -441,7 +442,7 @@ class _ActionButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(AppColors.divider)),
+          border: Border.all(color: context.dividerColor),
         ),
         child: Icon(icon, color: iconColor, size: 22),
       ),
@@ -485,9 +486,9 @@ class _CollectionSheetState extends ConsumerState<_CollectionSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'Add to Collection',
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w700),
+            style: TextStyle(color: context.textPrimaryColor, fontSize: 18, fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 16),
 
@@ -495,7 +496,7 @@ class _CollectionSheetState extends ConsumerState<_CollectionSheet> {
             TextField(
               controller: _nameController,
               autofocus: true,
-              style: const TextStyle(color: Colors.white),
+              style: TextStyle(color: context.textPrimaryColor),
               decoration: const InputDecoration(hintText: 'Collection name'),
             ),
             const SizedBox(height: 12),
@@ -514,13 +515,17 @@ class _CollectionSheetState extends ConsumerState<_CollectionSheet> {
                           updatedAt: DateTime.now().toIso8601String(),
                         );
                         widget.ref.read(promptRepositoryProvider).saveCollection(col);
+                        widget.ref.read(collectionsNotifierProvider.notifier).refresh();
                         Navigator.pop(context);
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(content: Text('Added to new collection!')),
                         );
                       }
                     },
-                    style: ElevatedButton.styleFrom(backgroundColor: const Color(AppColors.primary)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(AppColors.primary),
+                      foregroundColor: Colors.white,
+                    ),
                     child: const Text('Create & Add'),
                   ),
                 ),
@@ -543,25 +548,26 @@ class _CollectionSheetState extends ConsumerState<_CollectionSheet> {
                 ),
                 child: const Icon(Icons.add, color: Color(AppColors.primary)),
               ),
-              title: const Text('New Collection', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              title: Text('New Collection', style: TextStyle(color: context.textPrimaryColor, fontWeight: FontWeight.w600)),
               onTap: () => setState(() => _creating = true),
               contentPadding: EdgeInsets.zero,
             ),
-            const Divider(color: Color(AppColors.divider)),
+            Divider(color: context.dividerColor),
             ...widget.collections.map((col) => ListTile(
               leading: Container(
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: const Color(AppColors.surface),
+                  color: context.chipBgColor,
                   borderRadius: BorderRadius.circular(10),
                 ),
-                child: const Icon(Icons.collections_bookmark_outlined, color: Colors.white54),
+                child: Icon(Icons.collections_bookmark_outlined, color: context.textSecondaryColor),
               ),
-              title: Text(col.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-              subtitle: Text('${col.promptIds.length} prompts', style: const TextStyle(color: Colors.white54, fontSize: 12)),
+              title: Text(col.name, style: TextStyle(color: context.textPrimaryColor, fontWeight: FontWeight.w600)),
+              subtitle: Text('${col.promptIds.length} prompts', style: TextStyle(color: context.textSecondaryColor, fontSize: 12)),
               onTap: () {
                 widget.ref.read(promptRepositoryProvider).addPromptToCollection(col.id, widget.prompt.id);
+                widget.ref.read(collectionsNotifierProvider.notifier).refresh();
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(content: Text('Added to ${col.name}!')),

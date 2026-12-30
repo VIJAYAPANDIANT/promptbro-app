@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/extensions.dart';
 import '../../data/models/prompt_model.dart';
 import '../../data/repositories/prompt_repository.dart';
 
@@ -18,7 +19,9 @@ class PromptCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final isSaved = ref.watch(savedStateCardProvider(prompt.id));
+    final isSaved = ref.watch(
+      savedPromptIdsProvider.select((ids) => ids.contains(prompt.id)),
+    );
     // Vary heights for masonry effect
     final heights = [180.0, 240.0, 200.0, 260.0, 220.0, 280.0, 190.0, 250.0];
     final imageHeight = heights[index % heights.length];
@@ -27,9 +30,9 @@ class PromptCard extends ConsumerWidget {
       onTap: () => context.push('/prompt/${prompt.id}'),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(AppColors.surface),
+          color: context.surfaceColor,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(AppColors.divider), width: 0.5),
+          border: Border.all(color: context.dividerColor, width: 0.5),
         ),
         clipBehavior: Clip.antiAlias,
         child: Column(
@@ -86,15 +89,8 @@ class PromptCard extends ConsumerWidget {
                   top: 8,
                   right: 8,
                   child: GestureDetector(
-                    onTap: () {
-                      final repo = ref.read(promptRepositoryProvider);
-                      if (isSaved) {
-                        repo.unsavePrompt(prompt.id);
-                      } else {
-                        repo.savePrompt(prompt.id);
-                      }
-                      ref.read(savedStateCardProvider(prompt.id).notifier).state = !isSaved;
-                    },
+                    onTap: () =>
+                        ref.read(savedPromptIdsProvider.notifier).toggle(prompt.id),
                     child: Container(
                       width: 32,
                       height: 32,
@@ -126,8 +122,8 @@ class PromptCard extends ConsumerWidget {
                 children: [
                   Text(
                     prompt.title,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: context.textPrimaryColor,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       height: 1.3,
@@ -138,22 +134,22 @@ class PromptCard extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      const Icon(Icons.favorite, size: 12, color: Color(AppColors.textMuted)),
+                      Icon(Icons.favorite, size: 12, color: context.textMutedColor),
                       const SizedBox(width: 3),
                       Text(
                         _formatNumber(prompt.likes),
-                        style: const TextStyle(
-                          color: Color(AppColors.textSecondary),
+                        style: TextStyle(
+                          color: context.textSecondaryColor,
                           fontSize: 11,
                         ),
                       ),
                       const Spacer(),
-                      const Icon(Icons.copy, size: 12, color: Color(AppColors.textMuted)),
+                      Icon(Icons.copy, size: 12, color: context.textMutedColor),
                       const SizedBox(width: 3),
                       Text(
                         _formatNumber(prompt.copies),
-                        style: const TextStyle(
-                          color: Color(AppColors.textSecondary),
+                        style: TextStyle(
+                          color: context.textSecondaryColor,
                           fontSize: 11,
                         ),
                       ),
@@ -190,8 +186,3 @@ class PromptCard extends ConsumerWidget {
     return '$n';
   }
 }
-
-// Per-card saved state provider
-final savedStateCardProvider = StateProvider.family<bool, String>((ref, id) {
-  return ref.read(promptRepositoryProvider).isPromptSaved(id);
-});

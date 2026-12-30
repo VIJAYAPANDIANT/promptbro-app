@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_staggered_grid_view/flutter_staggered_grid_view.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/utils/extensions.dart';
 import '../../data/models/prompt_model.dart';
 import '../../data/repositories/prompt_repository.dart';
 import '../../shared/widgets/prompt_card.dart';
@@ -20,29 +21,29 @@ class CategoryPromptsScreen extends ConsumerWidget {
     final promptsAsync = ref.watch(categoryPromptsProvider(categoryName));
 
     return Scaffold(
-      backgroundColor: const Color(AppColors.background),
+      backgroundColor: context.bgColor,
       appBar: AppBar(
         title: Text(categoryName),
-        backgroundColor: const Color(AppColors.background),
+        backgroundColor: context.bgColor,
         surfaceTintColor: Colors.transparent,
       ),
       body: promptsAsync.when(
         loading: () => const Center(
           child: CircularProgressIndicator(color: Color(AppColors.primary)),
         ),
-        error: (_, __) => const Center(
-          child: Text('Error', style: TextStyle(color: Colors.white54)),
+        error: (_, __) => Center(
+          child: Text('Error', style: TextStyle(color: context.textSecondaryColor)),
         ),
         data: (prompts) => prompts.isEmpty
             ? Center(
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.inbox_outlined, size: 64, color: Colors.white24),
+                    Icon(Icons.inbox_outlined, size: 64, color: context.textMutedColor.withAlpha(100)),
                     const SizedBox(height: 16),
                     Text(
                       'No prompts in $categoryName',
-                      style: const TextStyle(color: Colors.white54),
+                      style: TextStyle(color: context.textSecondaryColor),
                     ),
                   ],
                 ),

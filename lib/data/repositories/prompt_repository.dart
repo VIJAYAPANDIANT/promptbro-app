@@ -56,7 +56,7 @@ class PromptRepository {
   void unlikePrompt(String id) => _hiveService.unlikePrompt(id);
   bool isPromptLiked(String id) => _hiveService.isPromptLiked(id);
 
-  void addRecentlyViewed(String id) => _hiveService.addRecentlyViewed(id);
+  Future<void> addRecentlyViewed(String id) => _hiveService.addRecentlyViewed(id);
 
   List<CollectionModel> getCollections() => _hiveService.getCollections();
   void saveCollection(CollectionModel col) => _hiveService.saveCollection(col);
@@ -67,9 +67,80 @@ class PromptRepository {
       _hiveService.removePromptFromCollection(colId, promptId);
 
   List<String> getRecentSearches() => _hiveService.getRecentSearches();
-  void addRecentSearch(String q) => _hiveService.addRecentSearch(q);
+  Future<void> addRecentSearch(String q) => _hiveService.addRecentSearch(q);
   void removeRecentSearch(String q) => _hiveService.removeRecentSearch(q);
   void clearRecentSearches() => _hiveService.clearRecentSearches();
 
   Future<void> clearAllData() => _hiveService.clearAll();
+}
+
+/// Reactive saved prompt IDs backed by [HiveService] so every screen stays in sync.
+final savedPromptIdsProvider =
+    StateNotifierProvider<SavedPromptIdsNotifier, List<String>>((ref) {
+  return SavedPromptIdsNotifier(ref.read(hiveServiceProvider));
+});
+
+class SavedPromptIdsNotifier extends StateNotifier<List<String>> {
+  final HiveService _hiveService;
+
+  SavedPromptIdsNotifier(this._hiveService)
+      : super(_hiveService.getSavedPromptIds());
+
+  void toggle(String promptId) {
+    if (state.contains(promptId)) {
+      _hiveService.unsavePrompt(promptId);
+      state = state.where((id) => id != promptId).toList();
+    } else {
+      _hiveService.savePrompt(promptId);
+      state = [promptId, ...state];
+    }
+  }
+
+  void clear() => state = [];
+}
+
+/// Reactive liked prompt IDs backed by [HiveService].
+final likedPromptIdsProvider =
+    StateNotifierProvider<LikedPromptIdsNotifier, List<String>>((ref) {
+  return LikedPromptIdsNotifier(ref.read(hiveServiceProvider));
+});
+
+class LikedPromptIdsNotifier extends StateNotifier<List<String>> {
+  final HiveService _hiveService;
+
+  LikedPromptIdsNotifier(this._hiveService)
+      : super(_hiveService.getLikedPromptIds());
+
+  void toggle(String promptId) {
+    if (state.contains(promptId)) {
+      _hiveService.unlikePrompt(promptId);
+      state = state.where((id) => id != promptId).toList();
+    } else {
+      _hiveService.likePrompt(promptId);
+      state = [promptId, ...state];
+    }
+  }
+
+  void clear() => state = [];
+}
+
+/// Reactive recently viewed prompt IDs backed by [HiveService].
+final recentlyViewedIdsProvider =
+    StateNotifierProvider<RecentlyViewedIdsNotifier, List<String>>((ref) {
+  return RecentlyViewedIdsNotifier(ref.read(hiveServiceProvider));
+});
+
+class RecentlyViewedIdsNotifier extends StateNotifier<List<String>> {
+  final HiveService _hiveService;
+
+  RecentlyViewedIdsNotifier(this._hiveService)
+      : super(_hiveService.getRecentlyViewedIds());
+
+  Future<void> record(String promptId) async {
+    final updated = [promptId, ...state.where((id) => id != promptId)];
+    state = updated.length > 20 ? updated.sublist(0, 20) : updated;
+    await _hiveService.addRecentlyViewed(promptId);
+  }
+
+  void clear() => state = [];
 }
