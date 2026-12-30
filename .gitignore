@@ -39,3 +39,4 @@ migrate_working_dir/
 **/android/local.properties
 **/android/**/GeneratedPluginRegistrant.java
 .puro.json
+.vercel
