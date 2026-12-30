@@ -49,7 +49,7 @@ class CategoryPromptsScreen extends ConsumerWidget {
                 ),
               )
             : MasonryGridView.count(
-                crossAxisCount: 2,
+                crossAxisCount: context.gridColumns,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 100),

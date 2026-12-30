@@ -40,6 +40,10 @@ class CollectionCoverImage extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       fit: BoxFit.cover,
+      loadingBuilder: (_, child, loadingProgress) {
+        if (loadingProgress == null) return child;
+        return _buildFallback();
+      },
       errorBuilder: (_, __, ___) => _buildFallback(),
     );
   }

@@ -5,11 +5,13 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/services/prefs_service.dart';
 import '../../core/utils/extensions.dart';
 import '../../data/models/prompt_model.dart';
 import '../../data/repositories/prompt_repository.dart';
 import '../../data/models/collection_model.dart';
 import '../../shared/widgets/collection_cover_image.dart';
+import '../../shared/widgets/prompt_image.dart';
 import '../collections/collections_screen.dart';
 import 'package:uuid/uuid.dart';
 
@@ -83,8 +85,9 @@ class _PromptDetailBody extends ConsumerWidget {
     required this.isLiked,
   });
 
-  void _copyPrompt(BuildContext context) {
+  void _copyPrompt(BuildContext context, WidgetRef ref) {
     Clipboard.setData(ClipboardData(text: prompt.prompt));
+    ref.read(promptCopyCountsProvider.notifier).increment(prompt.id);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Row(
@@ -130,6 +133,12 @@ class _PromptDetailBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final extraCopies = ref.watch(
+      promptCopyCountsProvider.select((counts) => counts[prompt.id] ?? 0),
+    );
+    final likeCount = prompt.likes + (isLiked ? 1 : 0);
+    final copyCount = prompt.copies + extraCopies;
+
     return Scaffold(
       backgroundColor: context.bgColor,
       body: CustomScrollView(
@@ -143,21 +152,10 @@ class _PromptDetailBody extends ConsumerWidget {
             flexibleSpace: FlexibleSpaceBar(
               background: Hero(
                 tag: 'prompt_image_${prompt.id}',
-                child: Image.network(
-                  prompt.image,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF6366F1), Color(0xFF8B5CF6)],
-                      ),
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.auto_awesome, size: 80, color: Colors.white),
-                    ),
-                  ),
+                child: PromptImage(
+                  imageUrl: prompt.image,
+                  category: prompt.category,
+                  fallbackIconSize: 80,
                 ),
               ),
             ),
@@ -186,11 +184,14 @@ class _PromptDetailBody extends ConsumerWidget {
           ),
 
           SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: context.contentMaxWidth),
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                   // Category chip + likes
                   Row(
                     children: [
@@ -211,17 +212,23 @@ class _PromptDetailBody extends ConsumerWidget {
                         ),
                       ),
                       const Spacer(),
-                      Icon(Icons.favorite, size: 16, color: context.textMutedColor),
+                      Icon(
+                        Icons.favorite,
+                        size: 16,
+                        color: isLiked
+                            ? const Color(AppColors.error)
+                            : context.textMutedColor,
+                      ),
                       const SizedBox(width: 4),
                       Text(
-                        '${prompt.likes}',
+                        '$likeCount',
                         style: TextStyle(color: context.textSecondaryColor, fontSize: 14),
                       ),
                       const SizedBox(width: 12),
                       Icon(Icons.copy, size: 16, color: context.textMutedColor),
                       const SizedBox(width: 4),
                       Text(
-                        '${prompt.copies}',
+                        '$copyCount',
                         style: TextStyle(color: context.textSecondaryColor, fontSize: 14),
                       ),
                     ],
@@ -317,7 +324,7 @@ class _PromptDetailBody extends ConsumerWidget {
                               ),
                               const Spacer(),
                               GestureDetector(
-                                onTap: () => _copyPrompt(context),
+                                onTap: () => _copyPrompt(context, ref),
                                 child: const Row(
                                   children: [
                                     Icon(Icons.copy, size: 14, color: Color(AppColors.primary)),
@@ -362,7 +369,7 @@ class _PromptDetailBody extends ConsumerWidget {
                       Expanded(
                         flex: 2,
                         child: ElevatedButton.icon(
-                          onPressed: () => _copyPrompt(context),
+                          onPressed: () => _copyPrompt(context, ref),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: const Color(AppColors.primary),
                             foregroundColor: Colors.white,
@@ -414,9 +421,11 @@ class _PromptDetailBody extends ConsumerWidget {
               ),
             ),
           ),
-        ],
+        ),
       ),
-    );
+    ],
+  ),
+);
   }
 }
 

@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_constants.dart';
+import '../../core/services/prefs_service.dart';
 import '../../core/utils/extensions.dart';
 import '../../data/models/prompt_model.dart';
 import '../../data/repositories/prompt_repository.dart';
+import '../../shared/widgets/prompt_image.dart';
 import '../../shared/widgets/skeleton_loader.dart';
 
 final searchQueryProvider = StateProvider<String>((ref) => '');
@@ -55,9 +57,12 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     return Scaffold(
       backgroundColor: context.bgColor,
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
+        child: Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: context.contentMaxWidth),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
             // Header
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
@@ -126,7 +131,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 
   Widget _buildSuggestionsView(List<String> recentSearches) {
@@ -320,6 +327,15 @@ class PromptListTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isLiked = ref.watch(
+      likedPromptIdsProvider.select((ids) => ids.contains(prompt.id)),
+    );
+    final extraCopies = ref.watch(
+      promptCopyCountsProvider.select((counts) => counts[prompt.id] ?? 0),
+    );
+    final likeCount = prompt.likes + (isLiked ? 1 : 0);
+    final copyCount = prompt.copies + extraCopies;
+
     return GestureDetector(
       onTap: () => context.push('/prompt/${prompt.id}'),
       child: Container(
@@ -334,22 +350,12 @@ class PromptListTile extends ConsumerWidget {
             // Image
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.network(
-                prompt.image,
+              child: PromptImage(
+                imageUrl: prompt.image,
+                category: prompt.category,
                 width: 70,
                 height: 70,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  width: 70,
-                  height: 70,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(AppColors.primary), Color(0xFF8B5CF6)],
-                    ),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: const Icon(Icons.auto_awesome, color: Colors.white),
-                ),
+                fallbackIconSize: 28,
               ),
             ),
             const SizedBox(width: 12),
@@ -386,17 +392,23 @@ class PromptListTile extends ConsumerWidget {
                   const SizedBox(height: 6),
                   Row(
                     children: [
-                      Icon(Icons.favorite, size: 12, color: context.textMutedColor),
+                      Icon(
+                        Icons.favorite,
+                        size: 12,
+                        color: isLiked
+                            ? const Color(AppColors.error)
+                            : context.textMutedColor,
+                      ),
                       const SizedBox(width: 3),
                       Text(
-                        '${prompt.likes}',
+                        '$likeCount',
                         style: TextStyle(color: context.textSecondaryColor, fontSize: 12),
                       ),
                       const SizedBox(width: 12),
                       Icon(Icons.copy, size: 12, color: context.textMutedColor),
                       const SizedBox(width: 3),
                       Text(
-                        '${prompt.copies}',
+                        '$copyCount',
                         style: TextStyle(color: context.textSecondaryColor, fontSize: 12),
                       ),
                     ],

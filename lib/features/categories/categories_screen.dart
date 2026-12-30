@@ -45,8 +45,8 @@ class CategoriesScreen extends ConsumerWidget {
                 ),
                 data: (categories) => GridView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 0, 12, 100),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: context.compactGridColumns,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
                     childAspectRatio: 1.4,
@@ -76,6 +76,7 @@ class _CategoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Color(category.color);
+    final deepColor = Color.lerp(color, Colors.black, 0.34) ?? color;
 
     return GestureDetector(
       onTap: () => context.push('/category/${category.name}'),
@@ -85,13 +86,13 @@ class _CategoryCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              color.withAlpha(context.isDark ? 204 : 235),
-              color.withAlpha(context.isDark ? 102 : 175),
+              color.withAlpha(245),
+              deepColor.withAlpha(235),
             ],
           ),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(
-            color: color.withAlpha(76),
+            color: deepColor.withAlpha(110),
             width: 1,
           ),
         ),

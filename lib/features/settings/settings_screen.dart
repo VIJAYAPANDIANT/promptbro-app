@@ -22,8 +22,11 @@ class SettingsScreen extends ConsumerWidget {
         backgroundColor: context.bgColor,
         surfaceTintColor: Colors.transparent,
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
         children: [
           // Theme section
           const _SectionHeader(title: 'Appearance'),
@@ -135,7 +138,9 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 40),
         ],
       ),
-    );
+    ),
+  ),
+);
   }
 
   void _showResetDialog(BuildContext context, WidgetRef ref) {
@@ -152,6 +157,7 @@ class SettingsScreen extends ConsumerWidget {
           ElevatedButton(
             onPressed: () async {
               await ref.read(promptRepositoryProvider).clearAllData();
+              await ref.read(promptCopyCountsProvider.notifier).clear();
               ref.read(savedPromptIdsProvider.notifier).clear();
               ref.read(likedPromptIdsProvider.notifier).clear();
               ref.read(recentlyViewedIdsProvider.notifier).clear();

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -69,5 +70,43 @@ class PrefsService {
   Future<void> clear() async {
     final prefs = await _prefs;
     await prefs.clear();
+  }
+}
+
+/// Persists per-prompt user copy increments in [SharedPreferences].
+final promptCopyCountsProvider =
+    StateNotifierProvider<PromptCopyCountsNotifier, Map<String, int>>((ref) {
+  return PromptCopyCountsNotifier();
+});
+
+class PromptCopyCountsNotifier extends StateNotifier<Map<String, int>> {
+  static const _storageKey = 'prompt_copy_counts';
+
+  PromptCopyCountsNotifier() : super(const {}) {
+    _load();
+  }
+
+  Future<void> _load() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_storageKey);
+    if (raw == null || raw.isEmpty) return;
+    try {
+      final decoded = json.decode(raw) as Map<String, dynamic>;
+      state = decoded.map((k, v) => MapEntry(k, (v as num).toInt()));
+    } catch (_) {}
+  }
+
+  Future<void> increment(String promptId) async {
+    final next = Map<String, int>.from(state);
+    next[promptId] = (next[promptId] ?? 0) + 1;
+    state = next;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_storageKey, json.encode(next));
+  }
+
+  Future<void> clear() async {
+    state = const {};
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_storageKey);
   }
 }

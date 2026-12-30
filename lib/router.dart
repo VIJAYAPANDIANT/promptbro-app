@@ -6,12 +6,14 @@ import 'features/search/search_screen.dart';
 import 'features/categories/categories_screen.dart';
 import 'features/categories/category_prompts_screen.dart';
 import 'features/collections/collections_screen.dart';
+import 'features/collections/collection_detail_screen.dart';
 import 'features/library/library_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/prompt_detail/prompt_detail_screen.dart';
 import 'shared/widgets/main_scaffold.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
+  GoRouter.optionURLReflectsImperativeAPIs = true;
   return GoRouter(
     initialLocation: '/splash',
     routes: [
@@ -56,6 +58,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) {
           final name = state.pathParameters['name']!;
           return CategoryPromptsScreen(categoryName: name);
+        },
+      ),
+      GoRoute(
+        path: '/collection/:id',
+        builder: (context, state) {
+          final id = state.pathParameters['id']!;
+          return CollectionDetailScreen(collectionId: id);
         },
       ),
       GoRoute(

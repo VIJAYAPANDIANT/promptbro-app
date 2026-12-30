@@ -67,30 +67,35 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
               ),
             ),
             // Tab bar
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(
-                color: context.surfaceColor,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: context.dividerColor, width: 0.5),
-              ),
-              child: TabBar(
-                controller: _tabController,
-                indicator: BoxDecoration(
-                  color: const Color(AppColors.primary),
-                  borderRadius: BorderRadius.circular(10),
+            Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 600),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                    color: context.surfaceColor,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: context.dividerColor, width: 0.5),
+                  ),
+                  child: TabBar(
+                    controller: _tabController,
+                    indicator: BoxDecoration(
+                      color: const Color(AppColors.primary),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    indicatorSize: TabBarIndicatorSize.tab,
+                    labelColor: Colors.white,
+                    unselectedLabelColor: context.textSecondaryColor,
+                    labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                    dividerColor: Colors.transparent,
+                    padding: const EdgeInsets.all(4),
+                    tabs: const [
+                      Tab(text: 'Saved'),
+                      Tab(text: 'Liked'),
+                      Tab(text: 'Recent'),
+                    ],
+                  ),
                 ),
-                indicatorSize: TabBarIndicatorSize.tab,
-                labelColor: Colors.white,
-                unselectedLabelColor: context.textSecondaryColor,
-                labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
-                dividerColor: Colors.transparent,
-                padding: const EdgeInsets.all(4),
-                tabs: const [
-                  Tab(text: 'Saved'),
-                  Tab(text: 'Liked'),
-                  Tab(text: 'Recent'),
-                ],
               ),
             ),
             const SizedBox(height: 12),
@@ -144,7 +149,7 @@ class _PromptGrid extends ConsumerWidget {
               ),
             )
           : MasonryGridView.count(
-              crossAxisCount: 2,
+              crossAxisCount: context.gridColumns,
               mainAxisSpacing: 12,
               crossAxisSpacing: 12,
               padding: const EdgeInsets.fromLTRB(12, 4, 12, 100),

@@ -39,6 +39,9 @@ extension ContextExt on BuildContext {
   double get screenWidth => MediaQuery.of(this).size.width;
   double get screenHeight => MediaQuery.of(this).size.height;
   bool get isDark => Theme.of(this).brightness == Brightness.dark;
+  int get gridColumns => (screenWidth / 300).floor().clamp(2, 4);
+  int get compactGridColumns => (screenWidth / 240).floor().clamp(2, 4);
+  double get contentMaxWidth => 960;
   Color get bgColor => Theme.of(this).scaffoldBackgroundColor;
   Color get surfaceColor => Theme.of(this).colorScheme.surface;
   Color get textPrimaryColor => Theme.of(this).colorScheme.onSurface;

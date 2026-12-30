@@ -3,18 +3,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import '../../core/constants/app_colors.dart';
+import '../../core/services/prefs_service.dart';
 import '../../core/utils/extensions.dart';
 import '../../data/models/prompt_model.dart';
 import '../../data/repositories/prompt_repository.dart';
+import 'prompt_image.dart';
 
 class PromptCard extends ConsumerWidget {
   final PromptModel prompt;
   final int index;
+  final VoidCallback? onRemoveFromCollection;
 
   const PromptCard({
     super.key,
     required this.prompt,
     required this.index,
+    this.onRemoveFromCollection,
   });
 
   @override
@@ -22,6 +26,15 @@ class PromptCard extends ConsumerWidget {
     final isSaved = ref.watch(
       savedPromptIdsProvider.select((ids) => ids.contains(prompt.id)),
     );
+    final isLiked = ref.watch(
+      likedPromptIdsProvider.select((ids) => ids.contains(prompt.id)),
+    );
+    final extraCopies = ref.watch(
+      promptCopyCountsProvider.select((counts) => counts[prompt.id] ?? 0),
+    );
+    final likeCount = prompt.likes + (isLiked ? 1 : 0);
+    final copyCount = prompt.copies + extraCopies;
+
     // Vary heights for masonry effect
     final heights = [180.0, 240.0, 200.0, 260.0, 220.0, 280.0, 190.0, 250.0];
     final imageHeight = heights[index % heights.length];
@@ -43,24 +56,11 @@ class PromptCard extends ConsumerWidget {
               children: [
                 Hero(
                   tag: 'prompt_image_${prompt.id}',
-                  child: Image.network(
-                    prompt.image,
+                  child: PromptImage(
+                    imageUrl: prompt.image,
+                    category: prompt.category,
                     height: imageHeight,
                     width: double.infinity,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => Container(
-                      height: imageHeight,
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: _gradientForCategory(prompt.category),
-                        ),
-                      ),
-                      child: const Center(
-                        child: Icon(Icons.auto_awesome, color: Colors.white54, size: 40),
-                      ),
-                    ),
                   ),
                 ),
                 // Category badge
@@ -84,31 +84,64 @@ class PromptCard extends ConsumerWidget {
                     ),
                   ),
                 ),
-                // Save button
+                // Save or remove button
                 Positioned(
                   top: 8,
                   right: 8,
-                  child: GestureDetector(
-                    onTap: () =>
-                        ref.read(savedPromptIdsProvider.notifier).toggle(prompt.id),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        color: isSaved
-                            ? const Color(AppColors.primary)
-                            : const Color(0x80000000),
-                        shape: BoxShape.circle,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (onRemoveFromCollection != null) ...[
+                        GestureDetector(
+                          onTap: onRemoveFromCollection,
+                          child: Container(
+                            width: 32,
+                            height: 32,
+                            decoration: const BoxDecoration(
+                              color: Color(0xB3EF4444),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const Icon(
+                              Icons.close,
+                              color: Colors.white,
+                              size: 16,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 6),
+                      ],
+                      GestureDetector(
+                        onTap: () => ref
+                            .read(savedPromptIdsProvider.notifier)
+                            .toggle(prompt.id),
+                        child: Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            color: isSaved
+                                ? const Color(AppColors.primary)
+                                : const Color(0x80000000),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            isSaved ? Icons.bookmark : Icons.bookmark_border,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        )
+                            .animate(target: isSaved ? 1 : 0)
+                            .scale(
+                              begin: const Offset(1, 1),
+                              end: const Offset(1.2, 1.2),
+                              duration: 100.ms,
+                            )
+                            .then()
+                            .scale(
+                              begin: const Offset(1.2, 1.2),
+                              end: const Offset(1, 1),
+                            ),
                       ),
-                      child: Icon(
-                        isSaved ? Icons.bookmark : Icons.bookmark_border,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                    ).animate(target: isSaved ? 1 : 0)
-                        .scale(begin: const Offset(1, 1), end: const Offset(1.2, 1.2), duration: 100.ms)
-                        .then()
-                        .scale(begin: const Offset(1.2, 1.2), end: const Offset(1, 1)),
+                    ],
                   ),
                 ),
               ],
@@ -134,10 +167,16 @@ class PromptCard extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(Icons.favorite, size: 12, color: context.textMutedColor),
+                      Icon(
+                        Icons.favorite,
+                        size: 12,
+                        color: isLiked
+                            ? const Color(AppColors.error)
+                            : context.textMutedColor,
+                      ),
                       const SizedBox(width: 3),
                       Text(
-                        _formatNumber(prompt.likes),
+                        likeCount.formatted,
                         style: TextStyle(
                           color: context.textSecondaryColor,
                           fontSize: 11,
@@ -147,7 +186,7 @@ class PromptCard extends ConsumerWidget {
                       Icon(Icons.copy, size: 12, color: context.textMutedColor),
                       const SizedBox(width: 3),
                       Text(
-                        _formatNumber(prompt.copies),
+                        copyCount.formatted,
                         style: TextStyle(
                           color: context.textSecondaryColor,
                           fontSize: 11,
@@ -162,27 +201,5 @@ class PromptCard extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  List<Color> _gradientForCategory(String category) {
-    final map = {
-      'Cinematic': [const Color(0xFF6366F1), const Color(0xFF4F46E5)],
-      'Portrait': [const Color(0xFF8B5CF6), const Color(0xFF7C3AED)],
-      'Product Photography': [const Color(0xFFEC4899), const Color(0xFFDB2777)],
-      'Architecture': [const Color(0xFFF97316), const Color(0xFFEA580C)],
-      'Fashion': [const Color(0xFF14B8A6), const Color(0xFF0D9488)],
-      'Luxury Cars': [const Color(0xFF3B82F6), const Color(0xFF2563EB)],
-      'Real Estate': [const Color(0xFF22C55E), const Color(0xFF16A34A)],
-      'Food': [const Color(0xFFEAB308), const Color(0xFFCA8A04)],
-      'Anime': [const Color(0xFFEF4444), const Color(0xFFDC2626)],
-      'Flutter': [const Color(0xFF3B82F6), const Color(0xFF06B6D4)],
-      'React': [const Color(0xFF06B6D4), const Color(0xFF0891B2)],
-    };
-    return map[category] ?? [const Color(0xFF6366F1), const Color(0xFF8B5CF6)];
-  }
-
-  String _formatNumber(int n) {
-    if (n >= 1000) return '${(n / 1000).toStringAsFixed(1)}k';
-    return '$n';
   }
 }

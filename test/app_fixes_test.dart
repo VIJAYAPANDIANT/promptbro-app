@@ -13,6 +13,7 @@ import 'package:promptbro/core/theme/app_theme.dart';
 import 'package:promptbro/data/datasources/local_data_source.dart';
 import 'package:promptbro/data/models/collection_model.dart';
 import 'package:promptbro/data/repositories/prompt_repository.dart';
+import 'package:promptbro/features/collections/collection_detail_screen.dart';
 import 'package:promptbro/features/collections/collections_screen.dart';
 import 'package:promptbro/features/library/library_screen.dart';
 import 'package:promptbro/features/settings/settings_screen.dart';
@@ -87,6 +88,28 @@ class _InMemoryHiveService extends HiveService {
 
   @override
   CollectionModel? getCollection(String id) => _collections[id];
+
+  @override
+  void addPromptToCollection(String collectionId, String promptId) {
+    final col = _collections[collectionId];
+    if (col != null) {
+      _collections[collectionId] = col.copyWith(
+        promptIds: [...col.promptIds, promptId],
+        updatedAt: DateTime.now().toIso8601String(),
+      );
+    }
+  }
+
+  @override
+  void removePromptFromCollection(String collectionId, String promptId) {
+    final col = _collections[collectionId];
+    if (col != null) {
+      _collections[collectionId] = col.copyWith(
+        promptIds: col.promptIds.where((id) => id != promptId).toList(),
+        updatedAt: DateTime.now().toIso8601String(),
+      );
+    }
+  }
 
   @override
   Future<void> clearAll() async {
@@ -291,6 +314,77 @@ void main() {
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
+    });
+
+    testWidgets('CollectionDetailScreen opens board prompts and removes prompt', (tester) async {
+      final hiveService = _InMemoryHiveService();
+      hiveService.saveCollection(
+        CollectionModel(
+          id: 'col_detail_1',
+          name: 'Cinematic Picks',
+          description: 'Best shots',
+          promptIds: ['img_001', 'img_002'],
+          createdAt: '2026-12-30T00:00:00Z',
+          updatedAt: '2026-12-30T00:00:00Z',
+        ),
+      );
+      final container = ProviderContainer(
+        overrides: [
+          hiveServiceProvider.overrideWithValue(hiveService),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      await tester.runAsync(() => container.read(localDataSourceProvider).getPrompts());
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            theme: AppTheme.lightTheme,
+            darkTheme: AppTheme.darkTheme,
+            themeMode: ThemeMode.dark,
+            home: const CollectionDetailScreen(collectionId: 'col_detail_1'),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('Cinematic Picks'), findsOneWidget);
+      expect(find.text('2 prompts'), findsOneWidget);
+      expect(find.text('Cinematic Golden Hour Portrait'), findsOneWidget);
+      expect(find.text('Neon Cyberpunk Street Scene'), findsOneWidget);
+
+      container
+          .read(collectionsNotifierProvider.notifier)
+          .removePrompt('col_detail_1', 'img_001');
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(find.text('1 prompts'), findsOneWidget);
+      expect(find.text('Cinematic Golden Hour Portrait'), findsNothing);
+      expect(find.text('Neon Cyberpunk Street Scene'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+
+    test('PromptCopyCountsNotifier increments and persists copy count', () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      container.read(promptCopyCountsProvider);
+      await Future<void>.delayed(Duration.zero);
+
+      await container.read(promptCopyCountsProvider.notifier).increment('img_001');
+      expect(container.read(promptCopyCountsProvider)['img_001'], 1);
+
+      await container.read(promptCopyCountsProvider.notifier).increment('img_001');
+      expect(container.read(promptCopyCountsProvider)['img_001'], 2);
+
+      await container.read(promptCopyCountsProvider.notifier).clear();
+      expect(container.read(promptCopyCountsProvider), isEmpty);
     });
   });
 }
